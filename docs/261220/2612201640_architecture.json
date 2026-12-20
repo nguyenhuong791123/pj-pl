@@ -1,0 +1,263 @@
+{
+  "title": "リソース管理Webシステム",
+  "subtitle": "システム構成説明資料（開発者・インフラ担当向け）",
+  "customer": "",
+  "slides": [
+    {
+      "type": "steps",
+      "title": "全体構成",
+      "lead": "ブラウザからDBまでのリクエスト経路と外部連携の概要",
+      "note": "",
+      "steps": [
+        {
+          "heading": "ブラウザ",
+          "text": "ユーザーがCloudFront経由でNext.jsアプリにアクセス。WAFによる攻撃防御をALB前段で実施"
+        },
+        {
+          "heading": "フロントエンド",
+          "text": "Next.js（App Router）/ Tailwind CSS / Shadcn/ui / Recharts。ECS Fargateで稼働"
+        },
+        {
+          "heading": "API",
+          "text": "Next.js API Routes（App Router統合）。ロールベースアクセス制御をAPIレベルで実施"
+        },
+        {
+          "heading": "DB",
+          "text": "Amazon RDS for MySQL 8.0（Multi-AZ）。Prisma ORMで操作。プライベートサブネット配置"
+        },
+        {
+          "heading": "外部連携",
+          "text": "Google OAuth / AWS SES / S3・SFTP・SMB / AWS Secrets Manager"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "技術スタック",
+      "lead": "各レイヤーの採用技術と選定理由",
+      "note": "",
+      "columns": [
+        "レイヤー",
+        "技術",
+        "選定理由"
+      ],
+      "rows": [
+        [
+          "フロントエンド",
+          "Next.js / TypeScript / Tailwind CSS",
+          "App RouterでUIとAPIを統合管理できシンプルな構成が可能"
+        ],
+        [
+          "UIコンポーネント",
+          "Shadcn/ui / Recharts",
+          "デザイン統一とグラフ表示（ガントチャート等）に対応"
+        ],
+        [
+          "バックエンドAPI",
+          "Next.js API Routes（App Router）",
+          "小〜中規模向けにNestJSより構成がシンプル"
+        ],
+        [
+          "ORM / DB",
+          "Prisma / MySQL 8.0（utf8mb4）",
+          "型安全なDB操作・マイグレーション管理"
+        ],
+        [
+          "認証",
+          "NextAuth + JWT / Google OAuth",
+          "GoogleログインとID/PWログインを環境変数で切り替え"
+        ],
+        [
+          "インフラ",
+          "AWS ECS Fargate / RDS / CloudFront",
+          "コンテナベースのスケーラブル構成"
+        ]
+      ]
+    },
+    {
+      "type": "cards",
+      "title": "機能モジュール構成",
+      "lead": "主要機能を4つのモジュールに分類して整理",
+      "note": "",
+      "cards": [
+        {
+          "heading": "ダッシュボード・可視化",
+          "items": [
+            "KPIサマリーカード（稼働率・待機人月等）",
+            "6ヶ月先までの山積みグラフ（部署・ロール別）",
+            "アラート一覧（過稼働・BP契約終了・未承認）"
+          ]
+        },
+        {
+          "heading": "アサイン管理",
+          "items": [
+            "ガントチャートUI（メンバー軸・案件軸切替）",
+            "仮アサイン（DRAFTシミュレーション）",
+            "申請・承認ワークフロー（PENDING→APPROVED等）",
+            "空きリソース検索（スキル・職種・稼働率条件）"
+          ]
+        },
+        {
+          "heading": "マスタ・設定管理",
+          "items": [
+            "メンバー・スキル・顧客・案件マスタCRUD",
+            "汎用選択肢マスタ（コードマスタ）",
+            "メール・ファイルサーバー設定（AES-256暗号化）",
+            "部署マスタ・階層構造管理"
+          ]
+        },
+        {
+          "heading": "レポート・ログ",
+          "items": [
+            "実績工数登録（日次・週次・CSVインポート）",
+            "予実対比レポート・粗利計算（ADMINのみ）",
+            "CSVエクスポート（UTF-8 BOM選択可）",
+            "操作監査ログ閲覧（ADMINのみ）"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "主要API一覧",
+      "lead": "ロールベース制御を適用した代表的なAPIエンドポイント",
+      "note": "",
+      "columns": [
+        "メソッド",
+        "パス",
+        "概要"
+      ],
+      "rows": [
+        [
+          "GET / POST",
+          "/api/assignments",
+          "アサイン一覧取得・新規登録（DRAFT/PENDING）"
+        ],
+        [
+          "PATCH",
+          "/api/assignments/[id]/approve",
+          "アサイン承認・差戻し（ADMINのみ）"
+        ],
+        [
+          "GET / POST",
+          "/api/members",
+          "メンバー一覧取得・新規登録（ADMIN）"
+        ],
+        [
+          "GET",
+          "/api/resources/available",
+          "空きリソース検索（期間・スキル・稼働率条件）"
+        ],
+        [
+          "POST / GET",
+          "/api/work-logs",
+          "実績工数登録・一覧取得（MEMBER以上）"
+        ],
+        [
+          "GET",
+          "/api/reports/pnl",
+          "予実対比・粗利レポート（ADMINのみ）"
+        ]
+      ]
+    },
+    {
+      "type": "table",
+      "title": "データモデル概要",
+      "lead": "主要テーブルとその役割・代表的な項目",
+      "note": "",
+      "columns": [
+        "テーブル",
+        "主な項目",
+        "説明"
+      ],
+      "rows": [
+        [
+          "users",
+          "ロール・原価単価・販売単価・Googleサブジェクト",
+          "社員・BPのプロフィールと認証情報を管理"
+        ],
+        [
+          "assignments",
+          "allocation_ratio・ステータス・申請者・承認者",
+          "アサイン情報とワークフロー状態を管理"
+        ],
+        [
+          "projects",
+          "ステータスコード・確度・予算・PMユーザーID",
+          "案件マスタ。コードマスタと連携"
+        ],
+        [
+          "work_logs",
+          "作業日・実績工数（時間）・案件ID",
+          "日次・週次の実績工数を記録"
+        ],
+        [
+          "code_masters",
+          "カテゴリコード・選択肢コード・表示ラベル",
+          "プルダウン選択肢を動的に管理"
+        ],
+        [
+          "audit_logs",
+          "操作種別・変更前後JSON・IPアドレス",
+          "重要操作の証跡をADMINが閲覧可能"
+        ]
+      ]
+    },
+    {
+      "type": "cards",
+      "title": "非機能要件",
+      "lead": "セキュリティ・性能・可用性・運用の方針",
+      "note": "",
+      "cards": [
+        {
+          "heading": "セキュリティ",
+          "items": [
+            "NextAuth + JWT（Google OAuthまたはID/PW）",
+            "機密情報はAES-256暗号化・Secrets Manager管理",
+            "AWS WAFをALB前段に配置しWeb攻撃を防御",
+            "ADMIN / PM / MEMBERの権限をAPIレベルで制御"
+          ]
+        },
+        {
+          "heading": "性能",
+          "items": [
+            "ECS Fargateによるコンテナベーススケーラブル構成",
+            "CloudFront CDNでコンテンツキャッシュ・高速配信",
+            "RDS db.t3.medium（同時接続数等は要確認）"
+          ]
+        },
+        {
+          "heading": "可用性",
+          "items": [
+            "RDS Multi-AZ構成でDBフェイルオーバーに対応",
+            "ECS Fargateによる自動スケーリング（想定）",
+            "CloudFrontによる冗長なコンテンツ配信"
+          ]
+        },
+        {
+          "heading": "運用",
+          "items": [
+            "TerraformによるIaC（既存AWSアカウントへ追加）",
+            "GitHub ActionsによるCI/CD自動デプロイ",
+            "Docker Composeによるローカル開発環境一式起動"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "bullets",
+      "title": "インフラ・デプロイ構成",
+      "lead": "AWSを中心としたインフラ構成とローカル開発環境の概要",
+      "note": "ローカル開発環境はDocker Composeのワンコマンドで全サービスを起動可能",
+      "items": [
+        "CloudFront → AWS WAF → ALB → ECS Fargate（Next.js）の経路",
+        "RDS for MySQL 8.0（Multi-AZ・プライベートサブネット）",
+        "AWS Secrets ManagerでAES-256キー・DB認証情報を管理",
+        "TerraformでIaC管理（既存AWSアカウントへの追加デプロイ）",
+        "GitHub ActionsでテストおよびECS Fargateへの自動デプロイ",
+        "ローカル: Docker Compose（Next.js + MySQL + Mailpit + MinIO）",
+        "初期データはseed.tsスクリプトでコードマスタ等を投入"
+      ]
+    }
+  ]
+}
