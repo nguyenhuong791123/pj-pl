@@ -1,0 +1,56 @@
+flowchart LR
+    subgraph Users["利用者"]
+        ADMIN["部長 / 経営層\nADMIN"]
+        PM["プロジェクトマネージャー\nPM"]
+        MEMBER["一般社員 / BP\nMEMBER"]
+    end
+
+    subgraph App["アプリケーション\nNext.js App Router + API Routes\nECS Fargate"]
+        direction TB
+        FE["フロントエンド\nNext.js / Tailwind CSS / Shadcn/ui / Recharts"]
+        API["API Routes\nNextAuth / Prisma ORM"]
+        FE <--> API
+    end
+
+    subgraph DataStores["データストア"]
+        RDS["Amazon RDS for MySQL 8.0\nMulti-AZ / プライベートサブネット"]
+    end
+
+    subgraph External["外部連携"]
+        GoogleOAuth["Google OAuth 2.0"]
+        MailServer["SMTP サーバー / AWS SES API\n設定: mail_server_configs"]
+        FileServer["AWS S3 / SFTP / SMB / ローカルストレージ\n設定: file_server_configs"]
+        SecretsManager["AWS Secrets Manager\n暗号化マスターキー / DB認証情報"]
+    end
+
+    subgraph AWS_Infra["AWSインフラ"]
+        CloudFront["Amazon CloudFront"]
+        WAF["AWS WAF"]
+        ALB["Application Load Balancer\nALB"]
+    end
+
+    subgraph LocalDev["ローカル開発環境\nDocker Compose"]
+        MySQL_local["MySQL"]
+        Mailpit["Mailpit\n擬似メールサーバー"]
+        MinIO["MinIO\n擬似S3"]
+    end
+
+    subgraph CICD["CI/CD"]
+        GitHub["GitHub / GitHub Actions"]
+    end
+
+    ADMIN --> CloudFront
+    PM --> CloudFront
+    MEMBER --> CloudFront
+
+    CloudFront --> WAF
+    WAF --> ALB
+    ALB --> App
+
+    API --> RDS
+    API --> GoogleOAuth
+    API --> MailServer
+    API --> FileServer
+    API --> SecretsManager
+
+    GitHub --> App
