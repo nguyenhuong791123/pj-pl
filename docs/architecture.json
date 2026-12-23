@@ -1,40 +1,40 @@
 {
   "title": "リソース管理Webシステム",
-  "subtitle": "システム構成説明資料（開発者・インフラ担当向け）",
+  "subtitle": "システム構成説明 ― 開発者・インフラ担当向け",
   "customer": "",
   "slides": [
     {
       "type": "steps",
-      "title": "全体構成",
-      "lead": "ブラウザからDBまでのリクエスト経路と外部連携の概要",
+      "title": "全体システム構成",
+      "lead": "ブラウザ・モバイルアプリからDBまでの通信・信頼境界を示す",
       "note": "",
       "steps": [
         {
-          "heading": "ブラウザ",
-          "text": "ユーザーがCloudFront経由でNext.jsアプリにアクセス。WAFによる攻撃防御をALB前段で実施"
+          "heading": "クライアント層",
+          "text": "ブラウザ (Next.js SSR/CSR) ／ iOS・Androidアプリ (クロスプラットフォーム)。操作はすべて「提案」としてAPIへ送信する"
         },
         {
-          "heading": "フロントエンド",
-          "text": "Next.js（App Router）/ Tailwind CSS / Shadcn/ui / Recharts。ECS Fargateで稼働"
+          "heading": "CDN・WAF層",
+          "text": "CloudFrontがコンテンツを配信。ALB前段のAWS WAFがWebアプリ攻撃を遮断 (第1ゲート)"
         },
         {
-          "heading": "API",
-          "text": "Next.js API Routes（App Router統合）。ロールベースアクセス制御をAPIレベルで実施"
+          "heading": "アプリケーション層",
+          "text": "ECS Fargate上のNext.js (App Router + API Routes) がBFFとして認証・認可・ビジネスロジックを統合管理 (第2・第3ゲート)"
         },
         {
-          "heading": "DB",
-          "text": "Amazon RDS for MySQL 8.0（Multi-AZ）。Prisma ORMで操作。プライベートサブネット配置"
+          "heading": "データ層",
+          "text": "Amazon RDS for MySQL 8.0 (Multi-AZ・プライベートサブネット)。Prisma ORMで型安全にアクセスし、state_versionで楽観的ロックを実施"
         },
         {
           "heading": "外部連携",
-          "text": "Google OAuth / AWS SES / S3・SFTP・SMB / AWS Secrets Manager"
+          "text": "Google OAuth / SMTP・AWS SES / S3・SFTP・SMB / AWS Secrets Manager / FCM・APNs (プッシュ通知)。APIキー等はサーバー側のみ保持"
         }
       ]
     },
     {
       "type": "table",
       "title": "技術スタック",
-      "lead": "各レイヤーの採用技術と選定理由",
+      "lead": "WebとMobileで認証・API・DBを共有し、フロントのみ分離する構成",
       "note": "",
       "columns": [
         "レイヤー",
@@ -43,84 +43,86 @@
       ],
       "rows": [
         [
-          "フロントエンド",
-          "Next.js / TypeScript / Tailwind CSS",
-          "App RouterでUIとAPIを統合管理できシンプルな構成が可能"
+          "フロントエンド (Web)",
+          "Next.js (App Router) / TypeScript / Tailwind CSS / Shadcn/ui / Rechart…",
+          "SSR・API Routesを1コードベースで統合し、小〜中規模に最適"
         ],
         [
-          "UIコンポーネント",
-          "Shadcn/ui / Recharts",
-          "デザイン統一とグラフ表示（ガントチャート等）に対応"
+          "モバイルアプリ",
+          "Flutter または React Native / TypeScript",
+          "iOS・Androidを単一コードベースでクロスプラットフォーム開発"
         ],
         [
-          "バックエンドAPI",
-          "Next.js API Routes（App Router）",
-          "小〜中規模向けにNestJSより構成がシンプル"
+          "バックエンド API",
+          "Next.js API Routes (App Router) / TypeScript",
+          "WebフロントとBFFを同一プロジェクトで管理しシンプルに保つ"
         ],
         [
-          "ORM / DB",
-          "Prisma / MySQL 8.0（utf8mb4）",
-          "型安全なDB操作・マイグレーション管理"
+          "ORM・DB",
+          "Prisma / Amazon RDS for MySQL 8.0 (utf8mb4)",
+          "型安全なクエリ・マイグレーション管理。Multi-AZで可用性確保"
         ],
         [
           "認証",
-          "NextAuth + JWT / Google OAuth",
-          "GoogleログインとID/PWログインを環境変数で切り替え"
+          "NextAuth (JWT) / Google OAuth 2.0 / bcrypt",
+          "OAuth未設定時はID/PWへフォールバック。トークンは短命・検証必須"
         ],
         [
-          "インフラ",
-          "AWS ECS Fargate / RDS / CloudFront",
-          "コンテナベースのスケーラブル構成"
+          "インフラ・IaC",
+          "AWS ECS Fargate / CloudFront / ALB / WAF / Terraform",
+          "コンテナベースの自動スケーリング。IaCで環境差異を排除"
         ]
       ]
     },
     {
       "type": "cards",
       "title": "機能モジュール構成",
-      "lead": "主要機能を4つのモジュールに分類して整理",
+      "lead": "WebとMobileの機能範囲を分けて整理する",
       "note": "",
       "cards": [
         {
-          "heading": "ダッシュボード・可視化",
+          "heading": "Web ― 管理・計画系",
           "items": [
-            "KPIサマリーカード（稼働率・待機人月等）",
-            "6ヶ月先までの山積みグラフ（部署・ロール別）",
-            "アラート一覧（過稼働・BP契約終了・未承認）"
+            "ダッシュボード (KPI・山積みグラフ・アラート)",
+            "アサイン表 (ガントチャート・仮アサイン)",
+            "空きリソース検索・シミュレーション",
+            "予実対比レポート・粗利計算 (ADMINのみ)",
+            "マスタ管理 (メンバー・スキル・顧客・案件・コード)"
           ]
         },
         {
-          "heading": "アサイン管理",
+          "heading": "Web ― 運用・設定系",
           "items": [
-            "ガントチャートUI（メンバー軸・案件軸切替）",
-            "仮アサイン（DRAFTシミュレーション）",
-            "申請・承認ワークフロー（PENDING→APPROVED等）",
-            "空きリソース検索（スキル・職種・稼働率条件）"
+            "アサイン申請・承認ワークフロー (DRAFT→PENDING→APPROVED)",
+            "実績工数登録・CSVインポート/エクスポート",
+            "メール・ファイルサーバー設定 (AES-256暗号化保存)",
+            "監査ログ閲覧・部署マスタ管理 (ADMINのみ)"
           ]
         },
         {
-          "heading": "マスタ・設定管理",
+          "heading": "Mobile ― 現場操作系 (10画面)",
           "items": [
-            "メンバー・スキル・顧客・案件マスタCRUD",
-            "汎用選択肢マスタ（コードマスタ）",
-            "メール・ファイルサーバー設定（AES-256暗号化）",
-            "部署マスタ・階層構造管理"
+            "ログイン・ホーム (ダッシュボード要約)",
+            "アサイン申請一覧・詳細・承認差戻し操作",
+            "実績工数登録・自分のアサイン確認",
+            "空きリソース検索・通知・設定/マイページ"
           ]
         },
         {
-          "heading": "レポート・ログ",
+          "heading": "共通基盤",
           "items": [
-            "実績工数登録（日次・週次・CSVインポート）",
-            "予実対比レポート・粗利計算（ADMINのみ）",
-            "CSVエクスポート（UTF-8 BOM選択可）",
-            "操作監査ログ閲覧（ADMINのみ）"
+            "REST / JSON over HTTPS で Web・Mobile が同一APIを使用",
+            "state_version による楽観的ロック (409 Conflict制御)",
+            "idempotency_key で結果不明時の自動リトライを禁止",
+            "プッシュ通知 (FCM / APNs)・端末登録・強制アップデート管理"
           ]
         }
       ]
     },
     {
       "type": "table",
-      "title": "主要API一覧",
-      "lead": "ロールベース制御を適用した代表的なAPIエンドポイント",
+      "title": "主要 API 一覧",
+      "lead": "全APIはBFFで認証・認可・state_version検証を通過してからDBへアクセスする",
       "note": "",
       "columns": [
         "メソッド",
@@ -129,41 +131,46 @@
       ],
       "rows": [
         [
-          "GET / POST",
+          "POST",
+          "/api/auth/[...nextauth]",
+          "NextAuth認証 (Google OAuth / ID+PW)。JWTを発行"
+        ],
+        [
+          "GET / POST / PATCH",
           "/api/assignments",
-          "アサイン一覧取得・新規登録（DRAFT/PENDING）"
+          "アサイン一覧取得・新規登録・ステータス更新。state_version必須"
         ],
         [
-          "PATCH",
+          "POST",
           "/api/assignments/[id]/approve",
-          "アサイン承認・差戻し（ADMINのみ）"
+          "ADMINによる承認。state_version不一致は409を返す"
         ],
         [
           "GET / POST",
-          "/api/members",
-          "メンバー一覧取得・新規登録（ADMIN）"
-        ],
-        [
-          "GET",
-          "/api/resources/available",
-          "空きリソース検索（期間・スキル・稼働率条件）"
-        ],
-        [
-          "POST / GET",
           "/api/work-logs",
-          "実績工数登録・一覧取得（MEMBER以上）"
+          "実績工数の取得・登録。CSVインポートはidempotency_key付きで送信"
         ],
         [
           "GET",
-          "/api/reports/pnl",
-          "予実対比・粗利レポート（ADMINのみ）"
+          "/api/dashboard",
+          "KPI・アラート・山積みグラフ用集計データを返す"
+        ],
+        [
+          "GET / POST / PATCH / DELETE",
+          "/api/members",
+          "メンバーマスタCRUD。原価・単価はADMINロールのみレスポンスに含む"
+        ],
+        [
+          "GET",
+          "/api/health/ready",
+          "DB接続・外部サービス依存の準備完了を確認するヘルスチェック"
         ]
       ]
     },
     {
       "type": "table",
-      "title": "データモデル概要",
-      "lead": "主要テーブルとその役割・代表的な項目",
+      "title": "データモデル (主要テーブル)",
+      "lead": "全テーブルにstate_versionまたはupdated_atを持ち楽観的ロックの基盤とする",
       "note": "",
       "columns": [
         "テーブル",
@@ -173,73 +180,77 @@
       "rows": [
         [
           "users",
-          "ロール・原価単価・販売単価・Googleサブジェクト",
-          "社員・BPのプロフィールと認証情報を管理"
+          "user_id / role / cost_rate / sell_rate / password_hash / google_sub",
+          "ロール (ADMIN/PM/MEMBER) ごとに閲覧可能項目をAPI層でフィルタ"
         ],
         [
           "assignments",
-          "allocation_ratio・ステータス・申請者・承認者",
-          "アサイン情報とワークフロー状態を管理"
-        ],
-        [
-          "projects",
-          "ステータスコード・確度・予算・PMユーザーID",
-          "案件マスタ。コードマスタと連携"
+          "allocation_ratio / status / state_version / idempotency_key / reject_r…",
+          "DRAFT→PENDING→APPROVED など6ステータスを厳密に遷移管理"
         ],
         [
           "work_logs",
-          "作業日・実績工数（時間）・案件ID",
-          "日次・週次の実績工数を記録"
+          "user_id / project_id / work_date / hours / idempotency_key",
+          "日次・週次工数を記録。CSVインポートはべき等キーで二重登録防止"
         ],
         [
-          "code_masters",
-          "カテゴリコード・選択肢コード・表示ラベル",
-          "プルダウン選択肢を動的に管理"
+          "projects",
+          "project_id / client_id / status_code / probability / budget / pm_user_…",
+          "案件ステータスはcode_mastersの値のみ許容。粗利計算の起点"
         ],
         [
           "audit_logs",
-          "操作種別・変更前後JSON・IPアドレス",
-          "重要操作の証跡をADMINが閲覧可能"
+          "operation_type / before_data (JSON) / after_data (JSON) / ip_address",
+          "単価変更・承認・設定変更などの重要操作を証拠として記録"
+        ],
+        [
+          "mail_server_configs / file_server_configs",
+          "protocol / password (AES-256暗号化) / is_active",
+          "認証情報はAES-256で暗号化。マスターキーはSecrets Managerで管理"
         ]
       ]
     },
     {
       "type": "cards",
       "title": "非機能要件",
-      "lead": "セキュリティ・性能・可用性・運用の方針",
+      "lead": "セキュリティ・性能・可用性・運用の4観点で設計原則を整理する",
       "note": "",
       "cards": [
         {
           "heading": "セキュリティ",
           "items": [
-            "NextAuth + JWT（Google OAuthまたはID/PW）",
-            "機密情報はAES-256暗号化・Secrets Manager管理",
-            "AWS WAFをALB前段に配置しWeb攻撃を防御",
-            "ADMIN / PM / MEMBERの権限をAPIレベルで制御"
+            "到達・認証・認可を3段階ゲートで分離 (WAF / NextAuth+JWT / RBAC)",
+            "APIキー・暗号化キーはBFF側のみ保持。クライアントに秘密情報を置かない",
+            "モバイルはトークンをKeychain / Keystoreに保存",
+            "重要操作はaudit_logsに変更前後JSONを記録し証拠として保持",
+            "単価・原価はAPIレスポンスをADMINロールでのみ返す"
           ]
         },
         {
-          "heading": "性能",
+          "heading": "性能・整合性",
           "items": [
-            "ECS Fargateによるコンテナベーススケーラブル構成",
-            "CloudFront CDNでコンテンツキャッシュ・高速配信",
-            "RDS db.t3.medium（同時接続数等は要確認）"
+            "state_versionで楽観的ロック。競合時は409 Conflictを返し再取得へ誘導",
+            "結果不明な書き込みは自動リトライ禁止。idempotency_keyで状態照会",
+            "ECS Fargateの自動スケーリングで負荷変動に対応 (上限値は要確認)",
+            "CloudFrontによるCDNキャッシュで静的コンテンツのレスポンスを改善"
           ]
         },
         {
           "heading": "可用性",
           "items": [
-            "RDS Multi-AZ構成でDBフェイルオーバーに対応",
-            "ECS Fargateによる自動スケーリング（想定）",
-            "CloudFrontによる冗長なコンテンツ配信"
+            "RDS Multi-AZ構成によりDBフェイルオーバーを自動化",
+            "/health/live と /health/ready を分離し、依存リソースの準備完了を検証",
+            "モバイルは通信断時に再試行・オフラインキューで操作を保持",
+            "Mobile向け強制アップデート (最低バージョン管理) でAPI互換を維持"
           ]
         },
         {
           "heading": "運用",
           "items": [
-            "TerraformによるIaC（既存AWSアカウントへ追加）",
-            "GitHub ActionsによるCI/CD自動デプロイ",
-            "Docker Composeによるローカル開発環境一式起動"
+            "Terraformによるインフラ定義。既存AWSアカウントへ追加デプロイ",
+            "GitHub ActionsでCI/CD。自動テスト→ECS Fargateへ自動デプロイ",
+            "Docker Composeでローカル環境をワンコマンド起動 (Mailpit / MinIO含む)",
+            "Mobile配布: TestFlight・内部テスト→App Store / Google Play審査→リリース"
           ]
         }
       ]
@@ -247,16 +258,15 @@
     {
       "type": "bullets",
       "title": "インフラ・デプロイ構成",
-      "lead": "AWSを中心としたインフラ構成とローカル開発環境の概要",
-      "note": "ローカル開発環境はDocker Composeのワンコマンドで全サービスを起動可能",
+      "lead": "AWS上のコンテナ基盤にTerraformとGitHub Actionsで継続的デプロイを実現する",
+      "note": "RDS・ECSはプライベートサブネット配置。外部からの直接アクセスはWAF・ALBで遮断し、信頼境界を物理的にも分離する",
       "items": [
-        "CloudFront → AWS WAF → ALB → ECS Fargate（Next.js）の経路",
-        "RDS for MySQL 8.0（Multi-AZ・プライベートサブネット）",
-        "AWS Secrets ManagerでAES-256キー・DB認証情報を管理",
-        "TerraformでIaC管理（既存AWSアカウントへの追加デプロイ）",
-        "GitHub ActionsでテストおよびECS Fargateへの自動デプロイ",
-        "ローカル: Docker Compose（Next.js + MySQL + Mailpit + MinIO）",
-        "初期データはseed.tsスクリプトでコードマスタ等を投入"
+        "【Web】CloudFront → AWS WAF → ALB → ECS Fargate (Next.js フルスタック) → RDS for MySQL (Multi-AZ・プライベートサブネット)",
+        "【Mobile】App Store / Google Play 配布。FCM / APNs でプッシュ通知。REST API は Web と共通エンドポイントを使用",
+        "【秘密情報】AES-256暗号化マスターキー・DB認証情報はAWS Secrets Managerで管理。クライアント・バイナリには含めない",
+        "【IaC】Terraform で VPC・ECS・RDS・CloudFront・WAF を定義。ステート管理方法は既存AWSアカウントの方針に合わせて確認",
+        "【CI/CD】GitHub Actions: PR時に自動テスト → mainマージ後にECS Fargateへ自動デプロイ。Mobileはビルド・署名・ストア提出を自動化",
+        "【ローカル開発】Docker Compose: Next.js + MySQL + Mailpit (擬似SMTP) + MinIO (擬似S3)。seed.tsで初期データ投入"
       ]
     }
   ]

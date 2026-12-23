@@ -1,56 +1,120 @@
 flowchart LR
-    subgraph Users["利用者"]
-        ADMIN["部長 / 経営層\nADMIN"]
-        PM["プロジェクトマネージャー\nPM"]
-        MEMBER["一般社員 / BP\nMEMBER"]
+    WebBrowser["Web ブラウザ"]
+    MobileApp["モバイルアプリ\n(iOS / Android)"]
+    Internet(("Internet"))
+
+    WebBrowser -->|"HTTPS 443"| Internet
+    MobileApp -->|"HTTPS 443"| Internet
+
+    subgraph AWS_Cloud["AWS Cloud"]
+        subgraph Global["Global / Edge"]
+            Route53["Route 53\nDNS"]
+            ACM_CF["ACM\n(CloudFront用)"]
+            WAF["AWS WAF"]
+            CloudFront["Amazon CloudFront\nCDN / キャッシュ"]
+            WAF -->|"フィルタ"| CloudFront
+        end
+
+        subgraph Region["ap-northeast-1"]
+            ACM_ALB["ACM\n(ALB用)"]
+            ECR["Amazon ECR\nコンテナイメージ"]
+            SecretsManager["AWS Secrets Manager\nAES-256マスターキー\nDB認証情報"]
+            SES["AWS SES API\nメール送信"]
+            S3["Amazon S3\nスキルシート\nCSVファイル"]
+            CloudWatch["Amazon CloudWatch\nログ / メトリクス\n/health/live\n/health/ready"]
+
+            subgraph VPC["VPC 10.0.0.0/16"]
+                IGW["Internet Gateway"]
+
+                subgraph AZ_A["Availability Zone ap-northeast-1a"]
+                    subgraph PubA["Public Subnet 10.0.0.0/24"]
+                        NATGW_A["NAT Gateway"]
+                        ALB_A["ALB\nsg-alb\nTCP 443 from 0.0.0.0/0"]
+                    end
+                    subgraph PrivA["Private Subnet 10.0.10.0/24"]
+                        ECS_A["ECS Fargate Task\nNext.js App Router\n+ API Routes\n(Prisma ORM)\nsg-app from sg-alb"]
+                        RDS_Primary["RDS MySQL 8.0\nPrimary\ndb.t3.medium\nsg-db 3306 from sg-app"]
+                    end
+                end
+
+                subgraph AZ_B["Availability Zone ap-northeast-1c"]
+                    subgraph PubB["Public Subnet 10.0.1.0/24"]
+                        NATGW_B["NAT Gateway"]
+                        ALB_B["ALB\n(Multi-AZ)"]
+                    end
+                    subgraph PrivB["Private Subnet 10.0.11.0/24"]
+                        ECS_B["ECS Fargate Task\nNext.js App Router\n+ API Routes\n(Prisma ORM)\nsg-app from sg-alb"]
+                        RDS_Standby["RDS MySQL 8.0\nStandby (Multi-AZ)\nsg-db 3306 from sg-app"]
+                    end
+                end
+
+                IGW -->|"HTTPS 443"| ALB_A
+                IGW -->|"HTTPS 443"| ALB_B
+                ALB_A -->|"HTTP 3000"| ECS_A
+                ALB_A -->|"HTTP 3000"| ECS_B
+                ALB_B -->|"HTTP 3000"| ECS_A
+                ALB_B -->|"HTTP 3000"| ECS_B
+                ECS_A -->|"TCP 3306"| RDS_Primary
+                ECS_B -->|"TCP 3306"| RDS_Primary
+                RDS_Primary -->|"同期レプリケーション"| RDS_Standby
+                ECS_A -->|"HTTPS アウトバウンド"| NATGW_A
+                ECS_B -->|"HTTPS アウトバウンド"| NATGW_B
+                NATGW_A --> IGW
+                NATGW_B --> IGW
+            end
+
+            ECS_A -->|"HTTPS API"| SecretsManager
+            ECS_B -->|"HTTPS API"| SecretsManager
+            ECS_A -->|"HTTPS API"| SES
+            ECS_B -->|"HTTPS API"| SES
+            ECS_A -->|"HTTPS API"| S3
+            ECS_B -->|"HTTPS API"| S3
+            ECS_A -->|"ログ出力"| CloudWatch
+            ECS_B -->|"ログ出力"| CloudWatch
+            RDS_Primary -->|"ログ出力"| CloudWatch
+        end
+
+        CloudFront -->|"HTTPS 443"| ALB_A
+        Route53 -->|"DNS"| CloudFront
     end
 
-    subgraph App["アプリケーション\nNext.js App Router + API Routes\nECS Fargate"]
-        direction TB
-        FE["フロントエンド\nNext.js / Tailwind CSS / Shadcn/ui / Recharts"]
-        API["API Routes\nNextAuth / Prisma ORM"]
-        FE <--> API
+    subgraph ExternalServices["外部サービス"]
+        GoogleOAuth["Google OAuth 2.0\n認証プロバイダ"]
+        ExternalSMTP["外部 SMTP サーバー"]
+        AppStore["App Store\n(TestFlight)"]
+        GooglePlay["Google Play"]
     end
 
-    subgraph DataStores["データストア"]
-        RDS["Amazon RDS for MySQL 8.0\nMulti-AZ / プライベートサブネット"]
+    subgraph CICD["CI/CD (GitHub Actions)"]
+        subgraph WebDeploy["Web デプロイパイプライン"]
+            GH_Web["GitHub\n(ソースコード)"]
+            GA_Web["GitHub Actions\nテスト / ビルド / Docker build"]
+            GA_Web -->|"docker push"| ECR
+            ECR -->|"ECS デプロイ\n(ecs update-service)"| ECS_A
+            ECR -->|"ECS デプロイ\n(ecs update-service)"| ECS_B
+        end
+        subgraph MobileDeploy["モバイルデプロイパイプライン"]
+            GH_Mobile["GitHub\n(モバイルソースコード)"]
+            GA_Mobile["GitHub Actions\n(EAS Build / fastlane)\nビルド / 署名"]
+            GA_Mobile -->|"バイナリ提出"| AppStore
+            GA_Mobile -->|"バイナリ提出"| GooglePlay
+        end
+        subgraph SigningSecrets["署名鍵 / 証明書"]
+            MobileSecrets["GitHub Actions Secrets\n署名証明書 / キーストア"]
+        end
+        MobileSecrets -->|"取得"| GA_Mobile
+        SecretsManager -->|"AWSクレデンシャル取得"| GA_Web
     end
 
-    subgraph External["外部連携"]
-        GoogleOAuth["Google OAuth 2.0"]
-        MailServer["SMTP サーバー / AWS SES API\n設定: mail_server_configs"]
-        FileServer["AWS S3 / SFTP / SMB / ローカルストレージ\n設定: file_server_configs"]
-        SecretsManager["AWS Secrets Manager\n暗号化マスターキー / DB認証情報"]
-    end
+    Internet -->|"HTTPS 443"| IGW
+    Internet -->|"HTTPS 443"| Route53
 
-    subgraph AWS_Infra["AWSインフラ"]
-        CloudFront["Amazon CloudFront"]
-        WAF["AWS WAF"]
-        ALB["Application Load Balancer\nALB"]
-    end
+    ECS_A -->|"HTTPS OAuth"| GoogleOAuth
+    ECS_B -->|"HTTPS OAuth"| GoogleOAuth
+    ECS_A -->|"SMTP / HTTPS"| ExternalSMTP
+    ECS_B -->|"SMTP / HTTPS"| ExternalSMTP
 
-    subgraph LocalDev["ローカル開発環境 Docker Compose"]
-        MySQL_local["MySQL"]
-        Mailpit["Mailpit\n擬似メールサーバー"]
-        MinIO["MinIO\n擬似S3"]
-    end
+    MobileApp -->|"署名付きURL\nHTTPS PUT"| S3
 
-    subgraph CICD["CI/CD"]
-        GitHub["GitHub / GitHub Actions"]
-    end
-
-    ADMIN --> CloudFront
-    PM --> CloudFront
-    MEMBER --> CloudFront
-
-    CloudFront --> WAF
-    WAF --> ALB
-    ALB --> App
-
-    API --> RDS
-    API --> GoogleOAuth
-    API --> MailServer
-    API --> FileServer
-    API --> SecretsManager
-
-    GitHub --> App
+    GH_Web --> GA_Web
+    GH_Mobile --> GA_Mobile
