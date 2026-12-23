@@ -1,0 +1,54 @@
+from pydantic_settings import BaseSettings
+from functools import lru_cache
+
+
+class Settings(BaseSettings):
+    # DB
+    db_host: str = "db"
+    db_port: int = 5432
+    db_name: str = "resource_mgmt"
+    db_user: str = "postgres"
+    db_password: str = "postgres"
+
+    # JWT
+    secret_key: str = "CHANGE_ME_IN_PRODUCTION_SECRET_KEY_32CHARS"
+    algorithm: str = "HS256"
+    access_token_expire_minutes: int = 60 * 8
+
+    # Google OAuth
+    google_client_id: str = ""
+    google_client_secret: str = ""
+
+    # MinIO
+    minio_endpoint: str = "minio:9000"
+    minio_access_key: str = "minioadmin"
+    minio_secret_key: str = "minioadmin"
+    minio_bucket: str = "resource-mgmt"
+    minio_secure: bool = False
+
+    # Mail
+    smtp_host: str = "mailpit"
+    smtp_port: int = 1025
+    smtp_from: str = "noreply@resource-mgmt.local"
+
+    # App
+    app_name: str = "リソース管理システム"
+    frontend_url: str = "http://localhost:5173"
+    debug: bool = True
+
+    @property
+    def database_url(self) -> str:
+        return f"postgresql+asyncpg://{self.db_user}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}"
+
+    @property
+    def database_url_sync(self) -> str:
+        return f"postgresql+psycopg2://{self.db_user}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}"
+
+    class Config:
+        env_file = ".env"
+        env_file_encoding = "utf-8"
+
+
+@lru_cache()
+def get_settings() -> Settings:
+    return Settings()
