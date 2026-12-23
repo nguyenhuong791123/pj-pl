@@ -9,10 +9,13 @@ import 'screens/work_logs_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/profile_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final authStore = AuthStore();
+  await authStore.init();
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => AuthStore(),
+    ChangeNotifierProvider.value(
+      value: authStore,
       child: const ResourceManagementApp(),
     ),
   );

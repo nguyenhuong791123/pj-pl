@@ -25,6 +25,10 @@ class _LoginScreenState extends State<LoginScreen> {
   ];
 
   Future<void> _login(String email, String password) async {
+    if (email.isEmpty || password.isEmpty) {
+      setState(() { _error = 'メールアドレスとパスワードを入力してください'; });
+      return;
+    }
     setState(() { _loading = true; _error = null; });
     try {
       final api = ApiClient();
@@ -38,11 +42,20 @@ class _LoginScreenState extends State<LoginScreen> {
       } else {
         setState(() { _error = (res['error'] as Map?)?['message'] as String? ?? 'ログインに失敗しました'; });
       }
-    } catch (e) {
-      setState(() { _error = 'ログインに失敗しました'; });
+    } on ApiException catch (e) {
+      setState(() { _error = e.message; });
+    } catch (_) {
+      setState(() { _error = 'ネットワークエラーが発生しました'; });
     } finally {
       if (mounted) setState(() { _loading = false; });
     }
+  }
+
+  @override
+  void dispose() {
+    _emailCtrl.dispose();
+    _passCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -142,4 +155,42 @@ class _LoginScreenState extends State<LoginScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
                         child: _loading
-                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2,
+                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            : const Text('ログイン', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    const Divider(),
+                    const SizedBox(height: 12),
+                    const Text('デモアカウントでログイン', style: TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.w500)),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: _demoAccounts.map((acc) => Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          child: OutlinedButton(
+                            onPressed: _loading ? null : () {
+                              _emailCtrl.text = acc['email']!;
+                              _passCtrl.text = acc['password']!;
+                              _login(acc['email']!, acc['password']!);
+                            },
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              side: const BorderSide(color: Color(0xFF6366F1)),
+                            ),
+                            child: Text(acc['label']!, style: const TextStyle(fontSize: 12, color: Color(0xFF6366F1), fontWeight: FontWeight.w600)),
+                          ),
+                        ),
+                      )).toList(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

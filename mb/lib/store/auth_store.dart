@@ -23,13 +23,17 @@ class AuthUser {
 class AuthStore extends ChangeNotifier {
   String? _token;
   AuthUser? _user;
+  bool _initialized = false;
 
   String? get token => _token;
   AuthUser? get user => _user;
   bool get isLoggedIn => _token != null && _user != null;
+  bool get initialized => _initialized;
 
-  AuthStore() {
-    _loadFromPrefs();
+  AuthStore();
+
+  Future<void> init() async {
+    await _loadFromPrefs();
   }
 
   Future<void> _loadFromPrefs() async {
@@ -37,8 +41,14 @@ class AuthStore extends ChangeNotifier {
     _token = prefs.getString('token');
     final userJson = prefs.getString('user');
     if (userJson != null) {
-      _user = AuthUser.fromJson(jsonDecode(userJson) as Map<String, dynamic>);
+      try {
+        _user = AuthUser.fromJson(jsonDecode(userJson) as Map<String, dynamic>);
+      } catch (_) {
+        _token = null;
+        _user = null;
+      }
     }
+    _initialized = true;
     notifyListeners();
   }
 
