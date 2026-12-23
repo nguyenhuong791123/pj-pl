@@ -1,5 +1,6 @@
 from pydantic_settings import BaseSettings
 from functools import lru_cache
+from typing import Optional
 
 
 class Settings(BaseSettings):
@@ -19,10 +20,10 @@ class Settings(BaseSettings):
     google_client_id: str = ""
     google_client_secret: str = ""
 
-    # MinIO
-    minio_endpoint: str = "minio:9000"
-    minio_access_key: str = "minioadmin"
-    minio_secret_key: str = "minioadmin"
+    # MinIO (省略可: 空文字列の場合はファイルアップロード機能を無効化)
+    minio_endpoint: str = ""
+    minio_access_key: str = ""
+    minio_secret_key: str = ""
     minio_bucket: str = "resource-mgmt"
     minio_secure: bool = False
 
@@ -43,6 +44,10 @@ class Settings(BaseSettings):
     @property
     def database_url_sync(self) -> str:
         return f"postgresql+psycopg2://{self.db_user}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}"
+
+    @property
+    def minio_enabled(self) -> bool:
+        return bool(self.minio_endpoint)
 
     class Config:
         env_file = ".env"
