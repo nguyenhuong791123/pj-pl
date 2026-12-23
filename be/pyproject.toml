@@ -24,11 +24,9 @@ dependencies = [
     "python-dateutil>=2.9,<3",
     "pytz>=2024.1",
     "aiofiles>=23.2,<25",
-    "maturin>=1.5,<2",
 ]
 
 [tool.maturin]
 module-name = "resource_core"
 manifest-path = "rust/Cargo.toml"
-python-source = "."
 features = ["pyo3/extension-module"]
