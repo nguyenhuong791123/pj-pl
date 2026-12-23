@@ -1,0 +1,107 @@
+# 環境変数
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# 秘密鍵・証明書
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Terraform
+*.tfvars
+!*.tfvars.example
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+*.coverage
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+
+# Rust
+target/
+
+# ビルド成果物
+dist/
+build/
+out/
+.next/
+.nuxt/
+.output/
+*.tsbuildinfo
+
+# テスト・カバレッジ
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# ログ
+logs/
+*.log
+storage/logs/
+
+# キャッシュ
+.cache/
+.vite/
+.turbo/
+.parcel-cache/
+.eslintcache
+
+# 一時ファイル
+tmp/
+temp/
+*.tmp
+*.swp
+
+# DB・ストレージデータ
+db/data/
+data/postgres/
+data/minio/
+data/mailpit/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+
+# Flutter
+mb/.dart_tool/
+mb/.flutter-plugins
+mb/.flutter-plugins-dependencies
+mb/pubspec.lock
+mb/build/
+mb/.packages
+mb/ios/
+mb/android/
+mb/.fvm/
+
+# maturin / PyO3
+be/rust/target/
+be/*.so
+be/*.pyd
+be/resource_core*.so
+be/resource_core*.pyd
