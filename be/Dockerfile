@@ -1,5 +1,5 @@
 # ---- Stage 1: Rust ビルド ----
-FROM rust:1.78-slim AS rust-builder
+FROM rust:1.82-slim AS rust-builder
 WORKDIR /build
 
 RUN apt-get update && apt-get install -y \
@@ -22,11 +22,11 @@ RUN apt-get update && apt-get install -y libpq-dev gcc curl && rm -rf /var/lib/a
 
 # 依存ライブラリをインストール
 RUN pip install --no-cache-dir \
-    fastapi>=0.111 \
+    "fastapi>=0.111" \
     "uvicorn[standard]>=0.29" \
     "sqlalchemy[asyncio]>=2.0" \
-    asyncpg>=0.29 \
-    alembic>=1.13 \
+    "asyncpg>=0.29" \
+    "alembic>=1.13" \
     "pydantic>=2.7" \
     "pydantic-settings>=2.3" \
     "python-jose[cryptography]>=3.3" \
@@ -46,7 +46,6 @@ RUN pip install --no-cache-dir /tmp/*.whl || echo "Rust wheel install skipped (�
 
 COPY . .
 
-# マイグレーション実行 + アプリ起動
 EXPOSE 8000
 
 CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
