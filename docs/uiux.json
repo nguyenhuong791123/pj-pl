@@ -31,7 +31,7 @@
     }
   },
   "brief": "1c6cf14445bc3e3d",
-  "selected": "pattern_3",
+  "selected": "pattern_2",
   "domain_analysis": {
     "detected_industry": "SaaS・業務システム（BtoB・社内リソース管理・IT企業向けERPライト）",
     "target_users": [
@@ -12796,7 +12796,7 @@
   ],
   "demo_data": false,
   "mobile": {
-    "concept": "社員・BPの稼働状況とアサイン申請をいつでもどこでも確認・操作できるモバイルアプリ。PM・ADMINが外出先からアサイン承認・工数確認・アラート対応を即座に行い、MEMBERが現場から日次工数を素早く登録できる。",
+    "concept": "社員・BPの稼働状況とアサイン申請をいつでもどこでも確認・操作できるモバイルアプリ。PM・ADMINが外出先からアサイン承認・工数確認・アラート対応を即座に行い、MEMBERが現場から日次工数を素早く登録できる。案件情報・顧客情報も外出先から検索・確認でき、顧客担当者へその場でメールを送れる。",
     "target_users": [
       "ADMIN（開発部長・経営層）: 外出先・移動中にアサイン申請の承認・差戻し、KPIと稼働アラートの確認、BP契約終了アラートへの対応",
       "PM（プロジェクトマネージャー）: 客先訪問中にメンバーの空き状況検索、アサイン申請の作成・提出、工数の進捗確認",
@@ -12809,7 +12809,8 @@
       "親指操作優先: 主操作ボタンを画面下部に固定し、タップ領域 48pt/48dp 以上を維持、承認・ステータス変更はワンタップ＋確認ダイアログ",
       "空状態・エラー・読み込み中を必ず設計: スケルトン表示・プルで更新・トースト／スナックバーで結果通知、削除は取り消しオプション付き",
       "OS 標準作法の遵守: iOS は下部タブバー・右スワイプ戻る・ボトムシート・Safe Area 対応、Android は Top App Bar・FAB・スナックバー・ナビゲーションバー",
-      "VNEXTブランドのダークモード統一: primary=#3B82F6, background=#0F172A, surface=#1E293B, Poppins/Roboto/Noto Sans JP, 角丸 6px（カード）/ 4px（バッジ）を全画面で統一"
+      "VNEXTブランドのダークモード統一: primary=#3B82F6, background=#0F172A, surface=#1E293B, Poppins/Roboto/Noto Sans JP, 角丸 6px（カード）/ 4px（バッジ）を全画面で統一",
+      "下部タブはロールで変える: ADMIN・PM = ホーム / アサイン / 案件 / 顧客 / 工数 / マイページ (通知はホーム右上のベル)、MEMBER = 顧客の代わりに通知"
     ],
     "navigation": {
       "type": "bottom_tabs",
@@ -12827,21 +12828,27 @@
           "screen": "assignment_list"
         },
         {
+          "id": "projects",
+          "label": "案件",
+          "icon": "work",
+          "screen": "project_list"
+        },
+        {
+          "id": "clients",
+          "label": "顧客",
+          "icon": "business",
+          "screen": "client_list"
+        },
+        {
           "id": "work_log",
-          "label": "工数登録",
-          "icon": "plus",
+          "label": "工数",
+          "icon": "clock",
           "screen": "work_log_form"
         },
         {
-          "id": "notifications",
-          "label": "通知",
-          "icon": "bell",
-          "screen": "notifications"
-        },
-        {
           "id": "settings",
-          "label": "設定",
-          "icon": "settings",
+          "label": "マイページ",
+          "icon": "user",
           "screen": "settings"
         }
       ]
@@ -12944,15 +12951,15 @@
       },
       {
         "id": "home",
-        "name": "ホーム（ダッシュボード）",
+        "name": "ホーム",
         "type": "home",
         "module": "dashboard",
-        "purpose": "ADMINとPMが毎朝1画面で稼働アラート・未承認申請・今月KPIを把握し、その場でアクションに移れるよう要対応タスクを最上部に配置",
+        "purpose": "ログイン直後に全社の稼働状況と要対応タスクを把握する。右上のベルから通知、更新ボタンで最新化 (ADMIN・PM は通知を下部タブに出さずベルから開く)",
         "components": [
           {
             "type": "header",
             "label": "ホーム",
-            "value": "おはようございます、田中部長",
+            "value": "こんばんは、管理者 太郎さん",
             "items": [],
             "title": "",
             "subtitle": "",
@@ -12962,19 +12969,30 @@
           },
           {
             "type": "kpi",
-            "label": "全社稼働率（今月）",
-            "value": "87.3%",
+            "label": "登録メンバー",
+            "value": "35名",
             "items": [],
             "title": "",
             "subtitle": "",
             "meta": "",
             "status": "",
-            "tone": "success"
+            "tone": "info"
+          },
+          {
+            "type": "kpi",
+            "label": "進行中PJ",
+            "value": "13件",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "info"
           },
           {
             "type": "kpi",
             "label": "未承認アサイン申請",
-            "value": "5件",
+            "value": "14件",
             "items": [],
             "title": "",
             "subtitle": "",
@@ -12985,7 +13003,7 @@
           {
             "type": "kpi",
             "label": "過稼働メンバー（120%超）",
-            "value": "3名",
+            "value": "6名",
             "items": [],
             "title": "",
             "subtitle": "",
@@ -12994,20 +13012,9 @@
             "tone": "danger"
           },
           {
-            "type": "kpi",
-            "label": "BP契約終了（30日以内）",
-            "value": "2名",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "warning"
-          },
-          {
             "type": "chart",
             "label": "全社リソース山積み（向こう3ヶ月）",
-            "value": "stacked bar: 2026-01〜2026-03",
+            "value": "bar: 12月 32.1 / 1月 31.5 / 2月 21.7 人月 (承認済 / 承認待ち)",
             "items": [],
             "title": "",
             "subtitle": "",
@@ -13031,9 +13038,9 @@
             "label": "",
             "value": "",
             "items": [],
-            "title": "ASN-2024-0312 田中 誠 → ECサイトリニューアル",
-            "subtitle": "稼働率: 100% / 2026-01-06〜2026-03-31",
-            "meta": "申請PM: 鈴木 拓也",
+            "title": "斎藤 康介 → モバイルアプリ開発",
+            "subtitle": "稼働率: 100% / 2027-02-08〜2027-03-26",
+            "meta": "",
             "status": "承認待ち",
             "tone": "warning"
           },
@@ -13042,9 +13049,9 @@
             "label": "",
             "value": "",
             "items": [],
-            "title": "ASN-2024-0311 グエン・バン・アン → 基幹システム刷新",
-            "subtitle": "稼働率: 80% / 2026-01-15〜2026-06-30",
-            "meta": "申請PM: 山本 花子",
+            "title": "福田 理恵 → フィンテックAPI連携",
+            "subtitle": "稼働率: 120% / 2027-01-25〜2027-04-06",
+            "meta": "",
             "status": "承認待ち",
             "tone": "warning"
           },
@@ -13053,11 +13060,11 @@
             "label": "",
             "value": "",
             "items": [],
-            "title": "BP契約終了アラート: Le Thi Hoa",
-            "subtitle": "契約終了日: 2027-01-15 / 現アサイン: 在庫管理システム最適化",
-            "meta": "担当PM: 鈴木 拓也",
-            "status": "要対応",
-            "tone": "danger"
+            "title": "伊藤 由美 → フィンテックAPI連携",
+            "subtitle": "稼働率: 120% / 2026-12-31〜2027-01-22",
+            "meta": "",
+            "status": "承認待ち",
+            "tone": "warning"
           },
           {
             "type": "section",
@@ -13075,40 +13082,18 @@
             "label": "",
             "value": "",
             "items": [],
-            "title": "工数登録: 佐藤 健一 / 在庫管理システム最適化",
-            "subtitle": "2026-12-22 提出済 / 8.0h",
-            "meta": "PM確認待ち",
-            "status": "提出済",
+            "title": "工数登録: 佐藤 健一 / ECサイトリニューアル",
+            "subtitle": "2026-12-22 / 8.0h",
+            "meta": "",
+            "status": "登録済",
             "tone": "neutral"
-          },
-          {
-            "type": "list_item",
-            "label": "",
-            "value": "",
-            "items": [],
-            "title": "アサイン確定: 木村 彩 → モバイルアプリ開発支援",
-            "subtitle": "2026-12-21 承認済",
-            "meta": "担当PM: 山本 花子",
-            "status": "承認済",
-            "tone": "success"
-          },
-          {
-            "type": "list_item",
-            "label": "",
-            "value": "",
-            "items": [],
-            "title": "新規案件登録: HR基盤刷新プロジェクト",
-            "subtitle": "2026-12-20 / 担当PM: 鈴木 拓也",
-            "meta": "ステータス: 仮アサイン検討中",
-            "status": "仮アサイン検討中",
-            "tone": "info"
           }
         ],
         "primary_action": "",
         "states": {
-          "empty": "稼働アラート・未対応タスクはありません。最新情報はプルダウンで更新できます",
-          "error": "データの取得に失敗しました。再試行ボタンを表示",
-          "loading": "KPIカード・チャート・カードをスケルトン表示"
+          "empty": "稼働アラート・未対応タスクはありません。下に引っ張ると最新の情報に更新します",
+          "error": "データの取得に失敗しました。再試行",
+          "loading": "KPIカード・グラフをスケルトン表示"
         }
       },
       {
@@ -13482,8 +13467,600 @@
         }
       },
       {
+        "id": "assignment_approval",
+        "name": "承認・差戻し操作",
+        "type": "form",
+        "module": "assignments",
+        "purpose": "ADMINが申請内容確認後にワンタップで承認または差戻しコメントを入力できるよう、コメント入力をボトムシートに分離してメインフローを短縮",
+        "components": [
+          {
+            "type": "header",
+            "label": "承認操作",
+            "value": "ASN-2024-0312",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "section",
+            "label": "承認・差戻しの選択",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "segmented",
+            "label": "操作種別",
+            "value": "",
+            "items": [
+              "承認する",
+              "差戻す"
+            ],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "section",
+            "label": "コメント（差戻し時必須 / 承認時任意）",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "field",
+            "label": "承認コメント / 差戻しコメント",
+            "value": "例: 稼働率が既存アサインと重複しています。2026-01-06開始を2026-02-01に変更して再申請してください",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "banner",
+            "label": "確認",
+            "value": "承認すると即座にアサインが確定し、申請PMに通知されます",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "info"
+          },
+          {
+            "type": "button",
+            "label": "承認を確定する",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "success"
+          },
+          {
+            "type": "button",
+            "label": "差戻しを確定する",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "danger"
+          }
+        ],
+        "primary_action": "操作を確定する",
+        "states": {
+          "error": "操作に失敗しました。再試行する",
+          "loading": "ボタンをスピナーに切り替え"
+        }
+      },
+      {
+        "id": "project_list",
+        "name": "案件情報",
+        "type": "list",
+        "module": "projects",
+        "purpose": "全ロールが案件をステータス (ワークフローの状態名) で絞り込み・検索し、タップで詳細を開く。左端の色帯は案件カラー",
+        "components": [
+          {
+            "type": "search",
+            "label": "案件名・コードで検索",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "chips",
+            "label": "ステータス",
+            "value": "",
+            "items": [
+              "すべて",
+              "計画中",
+              "進行中",
+              "完了"
+            ],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "card",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "AI-OCR 帳票処理システム",
+            "subtitle": "PRJ002 ・ 楽天テクノロジー",
+            "meta": "2026-12-17 〜 2027-05-24",
+            "status": "進行中",
+            "tone": "info"
+          },
+          {
+            "type": "card",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "APIゲートウェイ開発",
+            "subtitle": "PRJ010 ・ 住友商事デジタル",
+            "meta": "2026-09-04 〜 2026-12-08",
+            "status": "進行中",
+            "tone": "info"
+          },
+          {
+            "type": "card",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "ECサイトリニューアル",
+            "subtitle": "PRJ004 ・ NTTデータグループ",
+            "meta": "2026-07-03 〜 2027-06-02",
+            "status": "進行中",
+            "tone": "info"
+          },
+          {
+            "type": "card",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "IoTデータ収集基盤",
+            "subtitle": "PRJ012 ・ NTTデータグループ",
+            "meta": "2026-10-05 〜 2027-07-01",
+            "status": "計画中",
+            "tone": "warning"
+          },
+          {
+            "type": "card",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "SAP導入支援",
+            "subtitle": "PRJ008 ・ 伊藤忠テクノ",
+            "meta": "2026-10-19 〜 2027-01-09",
+            "status": "計画中",
+            "tone": "warning"
+          }
+        ],
+        "primary_action": "",
+        "states": {
+          "empty": "案件がありません",
+          "error": "案件を取得できませんでした",
+          "loading": "カードをスケルトン表示"
+        }
+      },
+      {
+        "id": "project_detail",
+        "name": "案件詳細",
+        "type": "detail",
+        "module": "projects",
+        "purpose": "下からのシートで案件の顧客・期間・概要と、アサイン中のメンバー (稼働率) を確認する",
+        "components": [
+          {
+            "type": "header",
+            "label": "ブロックチェーン証明書管理",
+            "value": "完了",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "success"
+          },
+          {
+            "type": "field",
+            "label": "コード",
+            "value": "PRJ003",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "field",
+            "label": "顧客",
+            "value": "NTTデータグループ",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "field",
+            "label": "期間",
+            "value": "2026-12-06 〜 2027-06-26",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "field",
+            "label": "契約金額",
+            "value": "ADMIN のみ表示",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "field",
+            "label": "概要",
+            "value": "ブロックチェーン証明書管理の開発プロジェクト",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "section",
+            "label": "アサイン中のメンバー (4)",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "list_item",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "山本 拓也",
+            "subtitle": "2027-02-06 〜 2027-03-13",
+            "meta": "100%",
+            "status": "",
+            "tone": "info"
+          },
+          {
+            "type": "list_item",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "山本 拓也",
+            "subtitle": "2027-01-20 〜 2027-03-10",
+            "meta": "120%",
+            "status": "",
+            "tone": "info"
+          },
+          {
+            "type": "list_item",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "Tran Thi B",
+            "subtitle": "2027-01-17 〜 2027-02-19",
+            "meta": "75%",
+            "status": "",
+            "tone": "info"
+          },
+          {
+            "type": "list_item",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "加藤 千恵",
+            "subtitle": "2026-12-22 〜 2027-02-26",
+            "meta": "100%",
+            "status": "",
+            "tone": "info"
+          }
+        ],
+        "primary_action": "",
+        "states": {
+          "empty": "アサインはありません",
+          "error": "取得できませんでした",
+          "loading": "スピナー表示"
+        }
+      },
+      {
+        "id": "client_list",
+        "name": "顧客情報",
+        "type": "list",
+        "module": "clients",
+        "purpose": "ADMIN・PM が顧客を名前・担当者・メールで検索し、担当者メールの左の送信アイコンからその場でメールを送る (MEMBER にはタブを出さない)",
+        "components": [
+          {
+            "type": "search",
+            "label": "顧客名・担当者・メールで検索",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "card",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "Grab関連開発",
+            "subtitle": "GRB ・ 案件 0 件",
+            "meta": "中村 さくら ・ ✉ contact@grb.co.jp",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "card",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "NTTデータグループ",
+            "subtitle": "NTD ・ 案件 3 件",
+            "meta": "高橋 美咲 ・ ✉ contact@ntd.co.jp",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "card",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "サイバーエージェント系列",
+            "subtitle": "CAG ・ 案件 1 件",
+            "meta": "佐藤 健一 ・ ✉ contact@cag.co.jp",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "card",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "ソフトバンク関連システム",
+            "subtitle": "SBS ・ 案件 1 件",
+            "meta": "伊藤 由美 ・ ✉ contact@sbs.co.jp",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "card",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "トヨタ系列ITソリューションズ",
+            "subtitle": "TAU ・ 案件 2 件",
+            "meta": "田中 太郎 ・ ✉ contact@tau.co.jp",
+            "status": "",
+            "tone": "neutral"
+          }
+        ],
+        "primary_action": "",
+        "states": {
+          "empty": "顧客がありません",
+          "error": "顧客情報を見る権限がありません / 取得できませんでした",
+          "loading": "カードをスケルトン表示"
+        }
+      },
+      {
+        "id": "client_detail",
+        "name": "顧客詳細",
+        "type": "detail",
+        "module": "clients",
+        "purpose": "顧客の担当者・連絡先と関連する案件を確認し、メールサーバーが登録済みなら送信アイコンからメールを送る",
+        "components": [
+          {
+            "type": "header",
+            "label": "NTTデータグループ",
+            "value": "有効",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "success"
+          },
+          {
+            "type": "field",
+            "label": "コード",
+            "value": "NTD",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "field",
+            "label": "担当者",
+            "value": "高橋 美咲",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "field",
+            "label": "メール",
+            "value": "✉ contact@ntd.co.jp",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "section",
+            "label": "案件 (3)",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "list_item",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "ECサイトリニューアル",
+            "subtitle": "2026-07-03 〜 2027-06-02",
+            "meta": "",
+            "status": "進行中",
+            "tone": "info"
+          },
+          {
+            "type": "list_item",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "IoTデータ収集基盤",
+            "subtitle": "2026-10-05 〜 2027-07-01",
+            "meta": "",
+            "status": "計画中",
+            "tone": "warning"
+          },
+          {
+            "type": "list_item",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "ブロックチェーン証明書管理",
+            "subtitle": "2026-12-06 〜 2027-06-26",
+            "meta": "",
+            "status": "完了",
+            "tone": "success"
+          }
+        ],
+        "primary_action": "メール送信",
+        "states": {
+          "empty": "案件はありません",
+          "error": "取得できませんでした",
+          "loading": "スピナー表示"
+        }
+      },
+      {
+        "id": "mail_send",
+        "name": "メール送信",
+        "type": "form",
+        "module": "clients",
+        "purpose": "メールアドレス横の送信アイコンから開くボトムシート。既定のメールサーバー設定 (メンテナンス) で送信し、履歴を残す",
+        "components": [
+          {
+            "type": "field",
+            "label": "From",
+            "value": "noreply@resource-mgmt.local",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "field",
+            "label": "To *",
+            "value": "contact@ntd.co.jp",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "field",
+            "label": "CC",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "field",
+            "label": "件名 *",
+            "value": "次期案件のご提案について",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "field",
+            "label": "本文 *",
+            "value": "高橋 美咲 様\nいつもお世話になっております。…",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          }
+        ],
+        "primary_action": "送信",
+        "states": {
+          "empty": "",
+          "error": "メールを送信できませんでした",
+          "loading": "送信中..."
+        }
+      },
+      {
         "id": "work_log_form",
-        "name": "実績工数登録",
+        "name": "工数登録",
         "type": "form",
         "module": "work_logs",
         "purpose": "MEMBERが現場作業後に最短ステップで当日または今週の工数を登録できるよう、日次・週次を切り替えて最低限の項目に絞った縦1列フォーム",
@@ -13708,6 +14285,240 @@
         }
       },
       {
+        "id": "notifications",
+        "name": "通知",
+        "type": "notifications",
+        "module": "",
+        "purpose": "承認依頼・差戻し・BP契約終了アラートなど時間的に重要な通知を日付グループ別に表示し、タップで該当詳細へ直接遷移する",
+        "components": [
+          {
+            "type": "chips",
+            "label": "絞り込み",
+            "value": "",
+            "items": [
+              "すべて",
+              "未読",
+              "承認依頼",
+              "アラート",
+              "工数確認"
+            ],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "section",
+            "label": "2026-12-22（本日）",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "list_item",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "アサイン申請 承認依頼: ASN-2024-0312",
+            "subtitle": "田中 誠 → ECサイトリニューアル / 申請PM: 鈴木 拓也",
+            "meta": "10:32",
+            "status": "未読",
+            "tone": "warning"
+          },
+          {
+            "type": "list_item",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "BP契約終了アラート: Le Thi Hoa",
+            "subtitle": "契約終了まで30日 / 在庫管理システム最適化 アサイン中",
+            "meta": "09:00",
+            "status": "未読",
+            "tone": "danger"
+          },
+          {
+            "type": "section",
+            "label": "2026-12-21（昨日）",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "list_item",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "工数確認依頼: 佐藤 健一 / 在庫管理システム最適化",
+            "subtitle": "2026-12-21 提出分 / 実績工数: 8.0h",
+            "meta": "18:05",
+            "status": "未読",
+            "tone": "info"
+          },
+          {
+            "type": "list_item",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "アサイン申請 差戻し: ASN-2024-0308",
+            "subtitle": "佐藤 健一 → 在庫管理システム最適化 / ADMIN: 田中部長",
+            "meta": "14:22",
+            "status": "既読",
+            "tone": "danger"
+          },
+          {
+            "type": "section",
+            "label": "2026-12-20",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "list_item",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "アサイン承認完了: ASN-2024-0309 木村 彩",
+            "subtitle": "モバイルアプリ開発支援 / 承認者: 田中部長",
+            "meta": "11:00",
+            "status": "既読",
+            "tone": "success"
+          }
+        ],
+        "primary_action": "",
+        "states": {
+          "empty": "新しい通知はありません",
+          "error": "通知の取得に失敗しました。再試行する",
+          "loading": "リストアイテムをスケルトン表示"
+        }
+      },
+      {
+        "id": "my_assignments",
+        "name": "自分のアサイン確認",
+        "type": "list",
+        "module": "assignments",
+        "purpose": "MEMBERが現在・今後のアサイン状況と稼働率を素早く確認し、現場でプロジェクト詳細や工数登録へシームレスに移動できる",
+        "components": [
+          {
+            "type": "header",
+            "label": "自分のアサイン",
+            "value": "田中 誠",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "kpi",
+            "label": "今月の稼働率",
+            "value": "100%",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "danger"
+          },
+          {
+            "type": "kpi",
+            "label": "アサイン中PJ数",
+            "value": "1件",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "section",
+            "label": "現在のアサイン",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "card",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "ECサイトリニューアル（株式会社フロントビジョン）",
+            "subtitle": "稼働率: 100% / 2026-01-06〜2026-03-31 / 常駐",
+            "meta": "担当PM: 鈴木 拓也 / 東京都千代田区丸の内",
+            "status": "承認済",
+            "tone": "success"
+          },
+          {
+            "type": "section",
+            "label": "今後のアサイン予定",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "card",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "HR基盤刷新プロジェクト（株式会社テックソリューションズ）",
+            "subtitle": "稼働率: 80% / 2026-04-01〜2026-09-30 / フルリモート",
+            "meta": "担当PM: 山本 花子",
+            "status": "仮アサイン",
+            "tone": "info"
+          },
+          {
+            "type": "section",
+            "label": "過去のアサイン（直近3件）",
+            "value": "",
+            "items": [],
+            "title": "",
+            "subtitle": "",
+            "meta": "",
+            "status": "",
+            "tone": "neutral"
+          },
+          {
+            "type": "list_item",
+            "label": "",
+            "value": "",
+            "items": [],
+            "title": "在庫管理システム最適化 / 株式会社ロジテック",
+            "subtitle": "2025-07-01〜2025-12-31 / 稼働率: 100%",
+            "meta": "完了",
+            "status": "完了",
+            "tone": "neutral"
+          }
+        ],
+        "primary_action": "工数を登録する",
+        "states": {
+          "empty": "現在アサインはありません。担当PMにお問い合わせください",
+          "error": "アサイン情報の取得に失敗しました。再試行する",
+          "loading": "カードをスケルトン表示"
+        }
+      },
+      {
         "id": "resource_search",
         "name": "空きリソース検索",
         "type": "search",
@@ -13876,347 +14687,8 @@
         }
       },
       {
-        "id": "notifications",
-        "name": "通知",
-        "type": "notifications",
-        "module": "",
-        "purpose": "承認依頼・差戻し・BP契約終了アラートなど時間的に重要な通知を日付グループ別に表示し、タップで該当詳細へ直接遷移する",
-        "components": [
-          {
-            "type": "chips",
-            "label": "絞り込み",
-            "value": "",
-            "items": [
-              "すべて",
-              "未読",
-              "承認依頼",
-              "アラート",
-              "工数確認"
-            ],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "neutral"
-          },
-          {
-            "type": "section",
-            "label": "2026-12-22（本日）",
-            "value": "",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "neutral"
-          },
-          {
-            "type": "list_item",
-            "label": "",
-            "value": "",
-            "items": [],
-            "title": "アサイン申請 承認依頼: ASN-2024-0312",
-            "subtitle": "田中 誠 → ECサイトリニューアル / 申請PM: 鈴木 拓也",
-            "meta": "10:32",
-            "status": "未読",
-            "tone": "warning"
-          },
-          {
-            "type": "list_item",
-            "label": "",
-            "value": "",
-            "items": [],
-            "title": "BP契約終了アラート: Le Thi Hoa",
-            "subtitle": "契約終了まで30日 / 在庫管理システム最適化 アサイン中",
-            "meta": "09:00",
-            "status": "未読",
-            "tone": "danger"
-          },
-          {
-            "type": "section",
-            "label": "2026-12-21（昨日）",
-            "value": "",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "neutral"
-          },
-          {
-            "type": "list_item",
-            "label": "",
-            "value": "",
-            "items": [],
-            "title": "工数確認依頼: 佐藤 健一 / 在庫管理システム最適化",
-            "subtitle": "2026-12-21 提出分 / 実績工数: 8.0h",
-            "meta": "18:05",
-            "status": "未読",
-            "tone": "info"
-          },
-          {
-            "type": "list_item",
-            "label": "",
-            "value": "",
-            "items": [],
-            "title": "アサイン申請 差戻し: ASN-2024-0308",
-            "subtitle": "佐藤 健一 → 在庫管理システム最適化 / ADMIN: 田中部長",
-            "meta": "14:22",
-            "status": "既読",
-            "tone": "danger"
-          },
-          {
-            "type": "section",
-            "label": "2026-12-20",
-            "value": "",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "neutral"
-          },
-          {
-            "type": "list_item",
-            "label": "",
-            "value": "",
-            "items": [],
-            "title": "アサイン承認完了: ASN-2024-0309 木村 彩",
-            "subtitle": "モバイルアプリ開発支援 / 承認者: 田中部長",
-            "meta": "11:00",
-            "status": "既読",
-            "tone": "success"
-          }
-        ],
-        "primary_action": "",
-        "states": {
-          "empty": "新しい通知はありません",
-          "error": "通知の取得に失敗しました。再試行する",
-          "loading": "リストアイテムをスケルトン表示"
-        }
-      },
-      {
-        "id": "assignment_approval",
-        "name": "承認・差戻し操作",
-        "type": "form",
-        "module": "assignments",
-        "purpose": "ADMINが申請内容確認後にワンタップで承認または差戻しコメントを入力できるよう、コメント入力をボトムシートに分離してメインフローを短縮",
-        "components": [
-          {
-            "type": "header",
-            "label": "承認操作",
-            "value": "ASN-2024-0312",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "neutral"
-          },
-          {
-            "type": "section",
-            "label": "承認・差戻しの選択",
-            "value": "",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "neutral"
-          },
-          {
-            "type": "segmented",
-            "label": "操作種別",
-            "value": "",
-            "items": [
-              "承認する",
-              "差戻す"
-            ],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "neutral"
-          },
-          {
-            "type": "section",
-            "label": "コメント（差戻し時必須 / 承認時任意）",
-            "value": "",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "neutral"
-          },
-          {
-            "type": "field",
-            "label": "承認コメント / 差戻しコメント",
-            "value": "例: 稼働率が既存アサインと重複しています。2026-01-06開始を2026-02-01に変更して再申請してください",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "neutral"
-          },
-          {
-            "type": "banner",
-            "label": "確認",
-            "value": "承認すると即座にアサインが確定し、申請PMに通知されます",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "info"
-          },
-          {
-            "type": "button",
-            "label": "承認を確定する",
-            "value": "",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "success"
-          },
-          {
-            "type": "button",
-            "label": "差戻しを確定する",
-            "value": "",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "danger"
-          }
-        ],
-        "primary_action": "操作を確定する",
-        "states": {
-          "error": "操作に失敗しました。再試行する",
-          "loading": "ボタンをスピナーに切り替え"
-        }
-      },
-      {
-        "id": "my_assignments",
-        "name": "自分のアサイン確認",
-        "type": "list",
-        "module": "assignments",
-        "purpose": "MEMBERが現在・今後のアサイン状況と稼働率を素早く確認し、現場でプロジェクト詳細や工数登録へシームレスに移動できる",
-        "components": [
-          {
-            "type": "header",
-            "label": "自分のアサイン",
-            "value": "田中 誠",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "neutral"
-          },
-          {
-            "type": "kpi",
-            "label": "今月の稼働率",
-            "value": "100%",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "danger"
-          },
-          {
-            "type": "kpi",
-            "label": "アサイン中PJ数",
-            "value": "1件",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "neutral"
-          },
-          {
-            "type": "section",
-            "label": "現在のアサイン",
-            "value": "",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "neutral"
-          },
-          {
-            "type": "card",
-            "label": "",
-            "value": "",
-            "items": [],
-            "title": "ECサイトリニューアル（株式会社フロントビジョン）",
-            "subtitle": "稼働率: 100% / 2026-01-06〜2026-03-31 / 常駐",
-            "meta": "担当PM: 鈴木 拓也 / 東京都千代田区丸の内",
-            "status": "承認済",
-            "tone": "success"
-          },
-          {
-            "type": "section",
-            "label": "今後のアサイン予定",
-            "value": "",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "neutral"
-          },
-          {
-            "type": "card",
-            "label": "",
-            "value": "",
-            "items": [],
-            "title": "HR基盤刷新プロジェクト（株式会社テックソリューションズ）",
-            "subtitle": "稼働率: 80% / 2026-04-01〜2026-09-30 / フルリモート",
-            "meta": "担当PM: 山本 花子",
-            "status": "仮アサイン",
-            "tone": "info"
-          },
-          {
-            "type": "section",
-            "label": "過去のアサイン（直近3件）",
-            "value": "",
-            "items": [],
-            "title": "",
-            "subtitle": "",
-            "meta": "",
-            "status": "",
-            "tone": "neutral"
-          },
-          {
-            "type": "list_item",
-            "label": "",
-            "value": "",
-            "items": [],
-            "title": "在庫管理システム最適化 / 株式会社ロジテック",
-            "subtitle": "2025-07-01〜2025-12-31 / 稼働率: 100%",
-            "meta": "完了",
-            "status": "完了",
-            "tone": "neutral"
-          }
-        ],
-        "primary_action": "工数を登録する",
-        "states": {
-          "empty": "現在アサインはありません。担当PMにお問い合わせください",
-          "error": "アサイン情報の取得に失敗しました。再試行する",
-          "loading": "カードをスケルトン表示"
-        }
-      },
-      {
         "id": "settings",
-        "name": "設定・マイページ",
+        "name": "マイページ",
         "type": "settings",
         "module": "",
         "purpose": "ログアウト・通知設定・表示言語・パスワード変更など利用頻度は低いが重要な設定を整理し、ロール情報も確認できる",
@@ -14439,6 +14911,25 @@
           "空きリソース検索: 代替要員を検索（同スキル・同職種で期間指定）",
           "代替要員が見つかった場合: 「仮アサインで申請する」→ アサイン申請フォームへ",
           "申請提出後: スナックバー「アサイン申請を提出しました」、ホームへ戻る"
+        ]
+      },
+      {
+        "name": "PM による顧客確認〜メール送信フロー",
+        "steps": [
+          "下部タブ「顧客」をタップ",
+          "顧客情報: 会社名・担当者で検索",
+          "カードをタップ → 顧客詳細 (担当者・メール・関連案件)",
+          "メールの左の送信アイコン (または「メール送信」) をタップ",
+          "メール送信シート: To は担当者メール、件名・本文を入力して「送信」",
+          "スナックバー「メールを送信しました」"
+        ]
+      },
+      {
+        "name": "案件の状況確認フロー",
+        "steps": [
+          "下部タブ「案件」をタップ",
+          "ステータスチップ「進行中」で絞り込み",
+          "カードをタップ → 案件詳細シート (顧客・期間・アサイン中のメンバーと稼働率)"
         ]
       }
     ],
