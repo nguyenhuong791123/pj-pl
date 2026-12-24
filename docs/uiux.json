@@ -31,7 +31,7 @@
     }
   },
   "brief": "1c6cf14445bc3e3d",
-  "selected": "pattern_3",
+  "selected": "pattern_2",
   "domain_analysis": {
     "detected_industry": "SaaS・業務システム（BtoB・社内リソース管理・IT企業向けERPライト）",
     "target_users": [
@@ -244,7 +244,10 @@
         "trend": "+2.1%",
         "tone": "success",
         "target": "85%",
-        "achievement": 103
+        "achievement": 103,
+        "key": "utilization",
+        "formula": "メンバーごとに 対象期間の営業日ごとのアサイン配分率の合計 / 営業日数 を求め、全メンバーで平均",
+        "better": "high"
       },
       {
         "label": "過稼働メンバー数（120%超）",
@@ -253,7 +256,10 @@
         "trend": "+3名",
         "tone": "danger",
         "target": "0名",
-        "achievement": 0
+        "achievement": 0,
+        "key": "overloaded",
+        "formula": "稼働率が 120% を超えるメンバー数",
+        "better": "low"
       },
       {
         "label": "未アサイン（空き）工数",
@@ -262,7 +268,10 @@
         "trend": "-4.5人日",
         "tone": "warning",
         "target": "30人日以上",
-        "achievement": 78
+        "achievement": 78,
+        "key": "free_capacity",
+        "formula": "Σ max(0, 100% - 稼働率) × 営業日数",
+        "better": "high"
       },
       {
         "label": "今月粗利（確定分）",
@@ -271,7 +280,10 @@
         "trend": "+6.3%",
         "tone": "success",
         "target": "17,000千円",
-        "achievement": 107
+        "achievement": 107,
+        "key": "gross_profit",
+        "formula": "Σ(案件の月割り売上 = 契約額 / 12) - Σ(実績工数 × 時間単価)。管理者のみ表示",
+        "better": "high"
       },
       {
         "label": "未承認アサイン申請",
@@ -280,7 +292,10 @@
         "trend": "+2件",
         "tone": "warning",
         "target": "0件",
-        "achievement": 0
+        "achievement": 0,
+        "key": "pending",
+        "formula": "承認待ちのアサイン数",
+        "better": "low"
       },
       {
         "label": "BP契約終了（30日以内）",
@@ -289,7 +304,10 @@
         "trend": "変化なし",
         "tone": "danger",
         "target": "0名",
-        "achievement": 0
+        "achievement": 0,
+        "key": "bp_expiring",
+        "formula": "契約終了日が今日〜30 日後の BP 数",
+        "better": "low"
       }
     ],
     "charts": [
@@ -364,7 +382,10 @@
               7.0
             ]
           }
-        ]
+        ],
+        "key": "load_stack",
+        "data": "月ごとに部署別 (BP は別系列) の Σ配分率 × 重なる営業日 / 月の営業日",
+        "drill": "アサイン表 (ガント)"
       },
       {
         "title": "月次粗利 予実対比（今期）",
@@ -396,7 +417,10 @@
           17000.0,
           17000.0,
           17000.0
-        ]
+        ],
+        "key": "profit_trend",
+        "data": "過去 6 ヶ月の粗利実績と目標 (target)",
+        "drill": "予実・粗利レポート"
       },
       {
         "title": "メンバー別稼働率分布（今月）",
@@ -492,7 +516,10 @@
             "size": 7,
             "highlight": false
           }
-        ]
+        ],
+        "key": "util_scatter",
+        "data": "x=稼働率、y=担当案件数、120% 超を highlight",
+        "drill": "メンバー管理"
       },
       {
         "title": "プロジェクト別粗利率ランキング（今月）",
@@ -524,7 +551,10 @@
           31.8,
           28.4,
           25.0
-        ]
+        ],
+        "key": "profit_rank",
+        "data": "面積=粗利額、色=粗利率",
+        "drill": "案件管理"
       },
       {
         "title": "部署別稼働率ヒートマップ（過去4週）",
@@ -570,7 +600,10 @@
             0.7,
             0.74
           ]
-        ]
+        ],
+        "key": "dept_heatmap",
+        "data": "行=部署 (+BP)、列=週 (月曜始まり)、値=平均稼働率",
+        "drill": "アサイン表 (ガント)"
       },
       {
         "title": "空きリソース数推移（向こう6ヶ月）",
@@ -602,7 +635,10 @@
           30.0,
           30.0,
           30.0
-        ]
+        ],
+        "key": "free_trend",
+        "data": "月ごとの空き工数と目標 30 人日 (target)",
+        "drill": "空きリソース検索"
       }
     ],
     "insights": [
@@ -14948,5 +14984,213 @@
       "VoiceOver（iOS）/ TalkBack（Android）向けに全カード・ボタン・フィールドに accessibilityLabel を設定し、スクリーンリーダーで操作可能にする",
       "フォームの入力フィールドは inputMode / keyboardType で適切なキーボードを呼び出し（数値: numeric、メール: email、電話: tel）、入力の手間を最小化する"
     ]
+  },
+  "industry_standard": {
+    "version": 1,
+    "ids": [
+      "hr",
+      "saas"
+    ],
+    "industry": "hr",
+    "variant": "resource",
+    "name": "人材・HR・採用管理 / 人材アサイン・稼働管理 (SES・受託開発・BP)",
+    "terms": {
+      "メンバー": [
+        "要員",
+        "人員"
+      ],
+      "BP": [
+        "パートナー",
+        "協力会社社員"
+      ],
+      "アサイン": [
+        "配属",
+        "割当"
+      ],
+      "案件": [
+        "プロジェクト案件"
+      ],
+      "実績工数": [
+        "作業時間",
+        "稼働時間"
+      ]
+    },
+    "menu_groups": [
+      {
+        "group": "アサイン・稼働",
+        "items": [
+          "アサイン管理",
+          "アサイン表 (ガント)",
+          "空きリソース検索",
+          "実績工数登録"
+        ]
+      },
+      {
+        "group": "プロジェクト・顧客",
+        "items": [
+          "案件管理",
+          "顧客管理"
+        ]
+      },
+      {
+        "group": "レポート・分析",
+        "items": [
+          "予実・粗利レポート"
+        ]
+      },
+      {
+        "group": "マスタ管理",
+        "items": [
+          "メンバー管理",
+          "スキル管理",
+          "部署・組織管理"
+        ]
+      }
+    ],
+    "workflows": [
+      {
+        "entity": "アサイン",
+        "states": [
+          "下書き",
+          "承認待ち",
+          "承認済",
+          "完了"
+        ],
+        "exceptions": [
+          "差戻し",
+          "取消"
+        ]
+      },
+      {
+        "entity": "案件",
+        "states": [
+          "計画中",
+          "進行中",
+          "完了"
+        ],
+        "exceptions": [
+          "中止"
+        ]
+      }
+    ],
+    "dashboard": {
+      "title": "リソース稼働・経営サマリーダッシュボード",
+      "roles": "開発部長・経営層・PM",
+      "kpis": [
+        {
+          "key": "utilization",
+          "label": "全社稼働率（今月）",
+          "unit": "%",
+          "formula": "メンバーごとに 対象期間の営業日ごとのアサイン配分率の合計 / 営業日数 を求め、全メンバーで平均",
+          "target": "85%",
+          "better": "high"
+        },
+        {
+          "key": "overloaded",
+          "label": "過稼働メンバー数（120%超）",
+          "unit": "名",
+          "formula": "稼働率が 120% を超えるメンバー数",
+          "target": "0名",
+          "better": "low"
+        },
+        {
+          "key": "free_capacity",
+          "label": "未アサイン（空き）工数",
+          "unit": "人日",
+          "formula": "Σ max(0, 100% - 稼働率) × 営業日数",
+          "target": "30人日以上",
+          "better": "high"
+        },
+        {
+          "key": "gross_profit",
+          "label": "今月粗利（確定分）",
+          "unit": "千円",
+          "formula": "Σ(案件の月割り売上 = 契約額 / 12) - Σ(実績工数 × 時間単価)。管理者のみ表示",
+          "target": "売上 × 30%",
+          "better": "high"
+        },
+        {
+          "key": "pending",
+          "label": "未承認アサイン申請",
+          "unit": "件",
+          "formula": "承認待ちのアサイン数",
+          "target": "0件",
+          "better": "low"
+        },
+        {
+          "key": "bp_expiring",
+          "label": "BP契約終了（30日以内）",
+          "unit": "名",
+          "formula": "契約終了日が今日〜30 日後の BP 数",
+          "target": "0名",
+          "better": "low"
+        }
+      ],
+      "charts": [
+        {
+          "key": "load_stack",
+          "title": "全社リソース山積み（向こう6ヶ月）",
+          "type": "stacked",
+          "metric": "部署別アサイン工数（人月）",
+          "data": "月ごとに部署別 (BP は別系列) の Σ配分率 × 重なる営業日 / 月の営業日",
+          "drill": "アサイン表 (ガント)"
+        },
+        {
+          "key": "profit_trend",
+          "title": "月次粗利 予実対比（今期）",
+          "type": "line",
+          "metric": "粗利（千円）",
+          "data": "過去 6 ヶ月の粗利実績と目標 (target)",
+          "drill": "予実・粗利レポート"
+        },
+        {
+          "key": "util_scatter",
+          "title": "メンバー別稼働率分布（今月）",
+          "type": "scatter",
+          "metric": "稼働率(%) vs 担当プロジェクト数",
+          "data": "x=稼働率、y=担当案件数、120% 超を highlight",
+          "drill": "メンバー管理"
+        },
+        {
+          "key": "profit_rank",
+          "title": "プロジェクト別粗利率ランキング（今月）",
+          "type": "treemap",
+          "metric": "粗利額（千円）/ 粗利率（%）",
+          "data": "面積=粗利額、色=粗利率",
+          "drill": "案件管理"
+        },
+        {
+          "key": "dept_heatmap",
+          "title": "部署別稼働率ヒートマップ（過去4週）",
+          "type": "heatmap",
+          "metric": "平均稼働率（%）",
+          "data": "行=部署 (+BP)、列=週 (月曜始まり)、値=平均稼働率",
+          "drill": "アサイン表 (ガント)"
+        },
+        {
+          "key": "free_trend",
+          "title": "空きリソース数推移（向こう6ヶ月）",
+          "type": "bar",
+          "metric": "空きリソース（人日）",
+          "data": "月ごとの空き工数と目標 30 人日 (target)",
+          "drill": "空きリソース検索"
+        }
+      ],
+      "color_rules": "稼働率120%超=赤 / 100〜119%=黄 / 60〜99%=青 / 60%未満=グレー / 粗利増加=青 / 粗利減少=赤 / 目標未達=赤強調 / 仮アサイン=黄破線 / 確定アサイン=青実線",
+      "alerts": [
+        "稼働率 120% 超のメンバー (重複している案件名)",
+        "契約終了 30 日以内の BP",
+        "承認待ちアサインの滞留 (件数・最古の申請日)",
+        "空きリソースが目標を下回る月"
+      ],
+      "quick_actions": [
+        "アサイン申請を承認する",
+        "空きリソースを検索する",
+        "仮アサインシミュレーションを開始する",
+        "実績工数を登録する",
+        "過稼働メンバーのアサイン表を開く",
+        "粗利レポートを出力する"
+      ]
+    }
   }
 }
