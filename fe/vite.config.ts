@@ -3,6 +3,10 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    // 本番ビルドでソースマップを生成しない (SEC-07)
+    sourcemap: false,
+  },
   server: {
     host: true,
     port: 5173,

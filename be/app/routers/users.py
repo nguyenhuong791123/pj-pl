@@ -15,6 +15,13 @@ from typing import Optional
 
 router = APIRouter(prefix="/users", tags=["ユーザー管理"])
 
+# update_user で書き込みを許可するフィールドの許可リスト (SEC-41)
+_USER_UPDATE_ALLOWED_FIELDS = {
+    "name", "name_kana", "role", "department_id", "employee_type",
+    "monthly_cost", "hourly_rate", "capacity_hours_per_day",
+    "is_active", "contract_end_date",
+}
+
 
 @router.get("")
 async def list_users(
@@ -121,8 +128,11 @@ async def update_user(
         raise StateVersionMismatch(user.state_version)
 
     before = _user_to_dict(user)
-    for field, value in body.model_dump(exclude={"state_version"}, exclude_none=True).items():
-        setattr(user, field, value)
+    # 許可リストに含まれるフィールドのみ更新する (SEC-41)
+    update_data = body.model_dump(exclude={"state_version"}, exclude_none=True)
+    for field, value in update_data.items():
+        if field in _USER_UPDATE_ALLOWED_FIELDS:
+            setattr(user, field, value)
     user.state_version += 1
 
     await record_audit(db, current_user.id, current_user.name, "UPDATE", "users", target_id=user.id, before=before, after=_user_to_dict(user))

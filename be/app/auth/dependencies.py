@@ -29,13 +29,14 @@ async def get_current_user(
     except JWTError:
         raise Unauthorized("トークンの検証に失敗しました")
 
-    # ブラックリスト確認（ログアウト済みトークンを拒否）
-    jti_key = raw_token[-64:]
-    bl_result = await db.execute(
-        select(TokenBlacklist).where(TokenBlacklist.jti == jti_key)
-    )
-    if bl_result.scalar_one_or_none():
-        raise Unauthorized("このトークンは無効化されています。再度ログインしてください")
+    # ブラックリスト確認: JWT の jti クレームで照合 (SEC-22, SEC-37)
+    jti = payload.get("jti")
+    if jti:
+        bl_result = await db.execute(
+            select(TokenBlacklist).where(TokenBlacklist.jti == jti)
+        )
+        if bl_result.scalar_one_or_none():
+            raise Unauthorized("このトークンは無効化されています。再度ログインしてください")
 
     user = await get_user_by_id(db, user_id)
     if not user or not user.is_active:

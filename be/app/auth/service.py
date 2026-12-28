@@ -28,7 +28,11 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     expire = datetime.now(timezone.utc) + (
         expires_delta or timedelta(minutes=settings.access_token_expire_minutes)
     )
-    to_encode.update({"exp": expire})
+    # jti クレームを付与してログアウト後のブラックリスト照合を確実にする (SEC-37)
+    to_encode.update({
+        "exp": expire,
+        "jti": str(uuid.uuid4()),
+    })
     # アルゴリズムを HS256 に固定（alg: none・RS/HS 取り違えを防止）
     return jwt.encode(to_encode, settings.secret_key, algorithm="HS256")
 

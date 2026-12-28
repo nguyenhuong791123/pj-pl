@@ -101,18 +101,16 @@ async def logout(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    # トークンをブラックリストに登録してサーバー側で無効化
-    from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-    from app.config import get_settings
+    # トークンをブラックリストに登録してサーバー側で無効化 (SEC-22)
     import datetime
 
     auth_header = request.headers.get("Authorization", "")
     raw_token = auth_header.removeprefix("Bearer ").strip() if auth_header.startswith("Bearer ") else ""
 
     if raw_token:
-        settings = get_settings()
         try:
             payload = decode_token(raw_token)
+            jti = payload.get("jti")
             exp_ts = payload.get("exp")
             expires_at = (
                 datetime.datetime.fromtimestamp(exp_ts, tz=datetime.timezone.utc)
@@ -120,14 +118,23 @@ async def logout(
                 else datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)
             )
         except JWTError:
+            jti = None
             expires_at = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)
 
-        bl = TokenBlacklist(
-            id=str(uuid.uuid4()),
-            jti=raw_token[-64:],  # トークン末尾64文字をキーとして保存（全体は長すぎるため）
-            expires_at=expires_at,
+        # jti クレームが存在する場合はそれをキーとして使用し、存在しない場合はトークン末尾64文字で代替
+        jti_key = jti if jti else raw_token[-64:]
+
+        # 既にブラックリストに存在しない場合のみ追加
+        existing = await db.execute(
+            select(TokenBlacklist).where(TokenBlacklist.jti == jti_key)
         )
-        db.add(bl)
+        if not existing.scalar_one_or_none():
+            bl = TokenBlacklist(
+                id=str(uuid.uuid4()),
+                jti=jti_key,
+                expires_at=expires_at,
+            )
+            db.add(bl)
 
     await record_audit(db, current_user.id, current_user.name, "LOGOUT", "users", target_id=current_user.id)
     await db.commit()

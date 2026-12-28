@@ -9,7 +9,8 @@ class TokenBlacklist(Base):
     __tablename__ = "token_blacklist"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    # トークン末尾64文字をキーとして使用
+    # JWT の jti クレームをキーとして使用（UUID 形式: 36文字）
+    # 旧トークン互換: jti クレームがない場合はトークン末尾64文字を使用
     jti: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
     expires_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     created_at: Mapped[datetime.datetime] = mapped_column(

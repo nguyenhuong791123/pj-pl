@@ -32,6 +32,9 @@ VALID_TRANSITIONS = {
     "CANCELLED": [],
 }
 
+# MEMBER が実行できる遷移（自分のアサインのみ）
+_MEMBER_ALLOWED_TRANSITIONS = {"DRAFT": ["PENDING", "CANCELLED"]}
+
 
 @assignments_router.get("")
 async def list_assignments(
@@ -251,10 +254,17 @@ async def update_assignment_status(
     if assignment.state_version != body.state_version:
         raise StateVersionMismatch(assignment.state_version)
 
-    # 権限チェック
-    if body.status == "APPROVED" and current_user.role != "ADMIN":
+    # 権限チェック (SEC-02)
+    if current_user.role == "MEMBER":
+        # MEMBER は自分のアサインのみ、許可された遷移のみ実行可能
+        if assignment.user_id != current_user.id:
+            raise PermissionDenied("他のメンバーのアサインは変更できません")
+        allowed_for_member = _MEMBER_ALLOWED_TRANSITIONS.get(assignment.status, [])
+        if body.status not in allowed_for_member:
+            raise PermissionDenied(f"MEMBER は {assignment.status} から {body.status} への遷移は実行できません")
+    elif body.status == "APPROVED" and current_user.role != "ADMIN":
         raise PermissionDenied("承認は ADMIN のみ可能です")
-    if body.status == "REJECTED" and current_user.role not in ("ADMIN", "PM"):
+    elif body.status == "REJECTED" and current_user.role not in ("ADMIN", "PM"):
         raise PermissionDenied()
 
     # 遷移検証
