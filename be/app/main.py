@@ -68,6 +68,17 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
 )
 
+# リクエストボディサイズ上限ミドルウェア（10MB）
+@app.middleware("http")
+async def limit_body_size_middleware(request: Request, call_next):
+    content_length = request.headers.get("content-length")
+    if content_length and int(content_length) > 10 * 1024 * 1024:
+        return JSONResponse(
+            status_code=413,
+            content={"status": "error", "error": {"code": "REQUEST_TOO_LARGE", "message": "リクエストボディが大きすぎます（上限 10MB）"}},
+        )
+    return await call_next(request)
+
 # BE 直接アクセス時の CSP ヘッダを含むセキュリティヘッダミドルウェア
 @app.middleware("http")
 async def security_headers_middleware(request: Request, call_next):

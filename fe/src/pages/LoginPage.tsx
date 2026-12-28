@@ -70,6 +70,7 @@ export default function LoginPage() {
                 {...register("email", { required: "必須です" })}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 placeholder="email@example.com"
+                autoComplete="email"
               />
               {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
             </div>
@@ -80,6 +81,7 @@ export default function LoginPage() {
                 {...register("password", { required: "必須です" })}
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 placeholder="••••••••"
+                autoComplete="current-password"
               />
               {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password.message}</p>}
             </div>
@@ -96,7 +98,7 @@ export default function LoginPage() {
           <div className="mt-6 pt-6 border-t border-gray-200">
             <p className="text-xs text-gray-500 mb-1 font-medium">デモアカウントでログイン</p>
             <p className="text-xs text-gray-400 mb-3">
-              パスワードは README をご確認ください
+              ボタンを押すとメールアドレスが入力されます。パスワードは README をご確認ください。
             </p>
             <div className="grid grid-cols-3 gap-2">
               {demoAccounts.map((acc) => (
@@ -106,7 +108,6 @@ export default function LoginPage() {
                   onClick={() => {
                     setValue("email", acc.email);
                     setValue("password", "");
-                    // メールアドレスのみをセットし、パスワードはユーザーが入力する
                     toast("パスワードを入力してログインしてください", { icon: "ℹ️" });
                   }}
                   className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 transition-colors"

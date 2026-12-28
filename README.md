@@ -51,7 +51,8 @@ FE_PORT=3001 MB_PORT=5175 docker compose up --build
 | MEMBER | member@vnext.vn    | Member123!   |
 
 ログイン画面の「ADMIN」「PM」「MEMBER」ボタンを押すとメールアドレスが自動入力されます。  
-パスワードは上記の表を参照して手動で入力してください。
+パスワードは上記の表を参照して手動で入力してください。  
+（パスワードはフロントエンドのコードには含まれていません）
 
 ## セキュリティ設定
 
@@ -60,3 +61,7 @@ FE_PORT=3001 MB_PORT=5175 docker compose up --build
 - パスワードポリシー: 8文字以上、大文字・小文字・数字を各1文字以上含む
 - ログアウト時にサーバー側でトークンを無効化します（JWT ブラックリスト方式）
 - トークン有効期限: `ACCESS_TOKEN_EXPIRE_MINUTES`（既定 480 分）
+- トークンは sessionStorage に保存されます（タブを閉じると自動ログアウト）
+- HSTS ヘッダは HTTPS 接続時のみ付与されます（HTTP の localhost では付与されません）
+- nginx 側で API レスポンスのキャッシュを禁止しています（`Cache-Control: no-store`）
+- BE 側でリクエストボディサイズを 10MB に制限しています

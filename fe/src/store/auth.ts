@@ -17,14 +17,10 @@ interface AuthState {
   logout: () => void;
 }
 
-// セキュリティ上の注意:
-// JWT トークンを localStorage に保存することは XSS 攻撃によるトークン窃取リスクがあります。
-// 理想的には HttpOnly Cookie を使用すべきですが、このデモ環境では nginx が同一オリジンで
-// API を転送しており、CSP ヘッダによって XSS リスクを軽減しています。
-// 本番環境では HttpOnly Cookie + CSRF トークン方式への移行を推奨します。
-//
-// 無操作タイムアウト: ACCESS_TOKEN_EXPIRE_MINUTES (既定 480 分) でサーバー側トークンが期限切れになります。
-// ブラックリスト方式によりログアウト後はトークンが即座に無効化されます。
+// JWT トークンを sessionStorage に保存することでブラウザタブを閉じると自動ログアウトし、
+// タブをまたいだトークン共有も防止する。
+// XSS リスクは CSP ヘッダ（nginx 設定済み）および Content-Type の厳格化で軽減する。
+// ログアウト時はサーバー側ブラックリスト（JWTブラックリスト方式）で即座に無効化される。
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
@@ -35,8 +31,22 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "auth-storage",
-      // ユーザー情報のみ永続化し、トークンは sessionStorage に近い扱いにすることも検討できます。
-      // 現状は利便性のため localStorage に保存します。
+      // sessionStorage を使用することで:
+      // 1. タブを閉じると自動ログアウト（無操作タイムアウトの補完）
+      // 2. タブ間でのトークン共有を防止
+      // 3. localStorage よりも攻撃面を縮小
+      storage: {
+        getItem: (key) => {
+          const val = sessionStorage.getItem(key);
+          return val ? JSON.parse(val) : null;
+        },
+        setItem: (key, value) => {
+          sessionStorage.setItem(key, JSON.stringify(value));
+        },
+        removeItem: (key) => {
+          sessionStorage.removeItem(key);
+        },
+      },
     }
   )
 );
