@@ -28,6 +28,7 @@ RUN pip install --no-cache-dir \
     "asyncpg>=0.29" \
     "alembic>=1.13" \
     "pydantic>=2.7" \
+    "pydantic[email]>=2.7" \
     "pydantic-settings>=2.3" \
     "python-jose[cryptography]>=3.3" \
     "passlib[bcrypt]>=1.7" \
@@ -38,7 +39,8 @@ RUN pip install --no-cache-dir \
     "minio>=7.2" \
     "python-dateutil>=2.9" \
     "pytz>=2024.1" \
-    "aiofiles>=23.2"
+    "aiofiles>=23.2" \
+    "email-validator>=2.0"
 
 # Rust 拡張をインストール (失敗してもビルドは継続)
 COPY --from=rust-builder /build/dist/*.whl /tmp/

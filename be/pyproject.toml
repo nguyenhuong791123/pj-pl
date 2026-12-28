@@ -13,6 +13,7 @@ dependencies = [
     "asyncpg>=0.29,<1",
     "alembic>=1.13,<2",
     "pydantic>=2.7,<3",
+    "pydantic[email]>=2.7,<3",
     "pydantic-settings>=2.3,<3",
     "python-jose[cryptography]>=3.3,<4",
     "passlib[bcrypt]>=1.7,<2",
@@ -24,6 +25,7 @@ dependencies = [
     "python-dateutil>=2.9,<3",
     "pytz>=2024.1",
     "aiofiles>=23.2,<25",
+    "email-validator>=2.0,<3",
 ]
 
 [tool.maturin]
