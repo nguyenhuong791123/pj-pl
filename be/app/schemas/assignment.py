@@ -2,6 +2,10 @@ from pydantic import BaseModel, field_validator
 from typing import Optional
 import datetime
 
+_NOTE_MAX_LEN = 1000
+_DESCRIPTION_MAX_LEN = 2000
+_IDEMPOTENCY_KEY_MAX_LEN = 100
+
 
 class AssignmentCreate(BaseModel):
     user_id: str
@@ -12,6 +16,27 @@ class AssignmentCreate(BaseModel):
     is_simulated: bool = False
     note: Optional[str] = None
     idempotency_key: Optional[str] = None
+
+    @field_validator("user_id", "project_id")
+    @classmethod
+    def validate_id_length(cls, v: str) -> str:
+        if len(v) > 36:
+            raise ValueError("ID は 36 文字以内で指定してください")
+        return v
+
+    @field_validator("note")
+    @classmethod
+    def validate_note(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and len(v) > _NOTE_MAX_LEN:
+            raise ValueError(f"note は {_NOTE_MAX_LEN} 文字以内で指定してください")
+        return v
+
+    @field_validator("idempotency_key")
+    @classmethod
+    def validate_idempotency_key(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and len(v) > _IDEMPOTENCY_KEY_MAX_LEN:
+            raise ValueError(f"idempotency_key は {_IDEMPOTENCY_KEY_MAX_LEN} 文字以内で指定してください")
+        return v
 
     @field_validator("allocation_pct")
     @classmethod
@@ -36,6 +61,13 @@ class AssignmentUpdate(BaseModel):
     note: Optional[str] = None
     state_version: int
 
+    @field_validator("note")
+    @classmethod
+    def validate_note(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and len(v) > _NOTE_MAX_LEN:
+            raise ValueError(f"note は {_NOTE_MAX_LEN} 文字以内で指定してください")
+        return v
+
     @field_validator("allocation_pct")
     @classmethod
     def validate_allocation_pct(cls, v: Optional[float]) -> Optional[float]:
@@ -48,6 +80,13 @@ class AssignmentStatusUpdate(BaseModel):
     status: str
     note: Optional[str] = None
     state_version: int
+
+    @field_validator("note")
+    @classmethod
+    def validate_note(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and len(v) > _NOTE_MAX_LEN:
+            raise ValueError(f"note は {_NOTE_MAX_LEN} 文字以内で指定してください")
+        return v
 
     @field_validator("status")
     @classmethod
@@ -66,6 +105,27 @@ class WorkLogCreate(BaseModel):
     description: Optional[str] = None
     idempotency_key: Optional[str] = None
 
+    @field_validator("user_id", "project_id")
+    @classmethod
+    def validate_id_length(cls, v: str) -> str:
+        if len(v) > 36:
+            raise ValueError("ID は 36 文字以内で指定してください")
+        return v
+
+    @field_validator("description")
+    @classmethod
+    def validate_description(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and len(v) > _DESCRIPTION_MAX_LEN:
+            raise ValueError(f"description は {_DESCRIPTION_MAX_LEN} 文字以内で指定してください")
+        return v
+
+    @field_validator("idempotency_key")
+    @classmethod
+    def validate_idempotency_key(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and len(v) > _IDEMPOTENCY_KEY_MAX_LEN:
+            raise ValueError(f"idempotency_key は {_IDEMPOTENCY_KEY_MAX_LEN} 文字以内で指定してください")
+        return v
+
     @field_validator("hours")
     @classmethod
     def validate_hours(cls, v: float) -> float:
@@ -77,6 +137,13 @@ class WorkLogCreate(BaseModel):
 class WorkLogUpdate(BaseModel):
     hours: Optional[float] = None
     description: Optional[str] = None
+
+    @field_validator("description")
+    @classmethod
+    def validate_description(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and len(v) > _DESCRIPTION_MAX_LEN:
+            raise ValueError(f"description は {_DESCRIPTION_MAX_LEN} 文字以内で指定してください")
+        return v
 
     @field_validator("hours")
     @classmethod

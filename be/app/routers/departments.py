@@ -7,10 +7,13 @@ from app.auth.dependencies import get_current_user, require_admin
 from app.models.user import Department, User
 from app.core.envelope import ApiResponse
 from app.core.exceptions import NotFound, StateVersionMismatch
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from typing import Optional
 
 router = APIRouter(prefix="/departments", tags=["部署マスタ"])
+
+_NAME_MAX_LEN = 100
+_CODE_MAX_LEN = 20
 
 
 class DeptCreate(BaseModel):
@@ -18,12 +21,54 @@ class DeptCreate(BaseModel):
     code: str
     parent_id: Optional[str] = None
 
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, v: str) -> str:
+        if len(v) > _NAME_MAX_LEN:
+            raise ValueError(f"name は {_NAME_MAX_LEN} 文字以内で指定してください")
+        return v
+
+    @field_validator("code")
+    @classmethod
+    def validate_code(cls, v: str) -> str:
+        if len(v) > _CODE_MAX_LEN:
+            raise ValueError(f"code は {_CODE_MAX_LEN} 文字以内で指定してください")
+        return v
+
+    @field_validator("parent_id")
+    @classmethod
+    def validate_parent_id(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and len(v) > 36:
+            raise ValueError("parent_id は 36 文字以内で指定してください")
+        return v
+
 
 class DeptUpdate(BaseModel):
     name: Optional[str] = None
     code: Optional[str] = None
     parent_id: Optional[str] = None
     state_version: int
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and len(v) > _NAME_MAX_LEN:
+            raise ValueError(f"name は {_NAME_MAX_LEN} 文字以内で指定してください")
+        return v
+
+    @field_validator("code")
+    @classmethod
+    def validate_code(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and len(v) > _CODE_MAX_LEN:
+            raise ValueError(f"code は {_CODE_MAX_LEN} 文字以内で指定してください")
+        return v
+
+    @field_validator("parent_id")
+    @classmethod
+    def validate_parent_id(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and len(v) > 36:
+            raise ValueError("parent_id は 36 文字以内で指定してください")
+        return v
 
 
 @router.get("")

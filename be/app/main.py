@@ -68,8 +68,7 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
 )
 
-
-# セキュリティヘッダミドルウェア
+# BE 直接アクセス時の CSP ヘッダを含むセキュリティヘッダミドルウェア
 @app.middleware("http")
 async def security_headers_middleware(request: Request, call_next):
     response = await call_next(request)
@@ -78,6 +77,11 @@ async def security_headers_middleware(request: Request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["X-Permitted-Cross-Domain-Policies"] = "none"
+    # BE 直接アクセス時の CSP（nginx 経由の場合は nginx の CSP が優先される）
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'none'; "
+        "frame-ancestors 'none';"
+    )
     # uvicorn が付与する Server ヘッダを削除してバージョン情報を隠蔽 (SEC-05)
     response.headers.pop("server", None)
     response.headers.pop("Server", None)

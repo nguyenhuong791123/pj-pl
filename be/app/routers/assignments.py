@@ -35,6 +35,11 @@ VALID_TRANSITIONS = {
 # MEMBER が実行できる遷移（自分のアサインのみ）
 _MEMBER_ALLOWED_TRANSITIONS = {"DRAFT": ["PENDING", "CANCELLED"]}
 
+# 文字列フィールドの最大長定義
+_NOTE_MAX_LEN = 1000
+_DESCRIPTION_MAX_LEN = 2000
+_IDEMPOTENCY_KEY_MAX_LEN = 100
+
 
 @assignments_router.get("")
 async def list_assignments(
@@ -59,6 +64,10 @@ async def list_assignments(
     if project_id:
         q = q.where(Assignment.project_id == project_id)
     if status:
+        # 許可リストによるステータス検証
+        allowed_statuses = {"DRAFT", "PENDING", "APPROVED", "REJECTED", "COMPLETED", "CANCELLED"}
+        if status not in allowed_statuses:
+            raise ValueError(f"status は {allowed_statuses} のいずれかで指定してください")
         q = q.where(Assignment.status == status)
     if start_date:
         q = q.where(Assignment.end_date >= start_date)
@@ -181,6 +190,12 @@ async def create_assignment(
     current_user: User = Depends(require_admin_or_pm),
     db: AsyncSession = Depends(get_db),
 ):
+    # 文字列フィールドの長さ検証
+    if body.note and len(body.note) > _NOTE_MAX_LEN:
+        raise ValueError(f"note は {_NOTE_MAX_LEN} 文字以内で指定してください")
+    if body.idempotency_key and len(body.idempotency_key) > _IDEMPOTENCY_KEY_MAX_LEN:
+        raise ValueError(f"idempotency_key は {_IDEMPOTENCY_KEY_MAX_LEN} 文字以内で指定してください")
+
     # べき等キーチェック
     if body.idempotency_key:
         existing = await db.execute(
@@ -218,6 +233,10 @@ async def update_assignment(
     current_user: User = Depends(require_admin_or_pm),
     db: AsyncSession = Depends(get_db),
 ):
+    # 文字列フィールドの長さ検証
+    if body.note and len(body.note) > _NOTE_MAX_LEN:
+        raise ValueError(f"note は {_NOTE_MAX_LEN} 文字以内で指定してください")
+
     result = await db.execute(select(Assignment).where(Assignment.id == assignment_id))
     assignment = result.scalar_one_or_none()
     if not assignment:
@@ -243,6 +262,10 @@ async def update_assignment_status(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    # 文字列フィールドの長さ検証
+    if body.note and len(body.note) > _NOTE_MAX_LEN:
+        raise ValueError(f"note は {_NOTE_MAX_LEN} 文字以内で指定してください")
+
     result = await db.execute(
         select(Assignment)
         .options(selectinload(Assignment.user), selectinload(Assignment.project))
@@ -336,6 +359,12 @@ async def create_work_log(
     if current_user.role == "MEMBER" and body.user_id != current_user.id:
         raise PermissionDenied("自分以外の工数は登録できません")
 
+    # 文字列フィールドの長さ検証
+    if body.description and len(body.description) > _DESCRIPTION_MAX_LEN:
+        raise ValueError(f"description は {_DESCRIPTION_MAX_LEN} 文字以内で指定してください")
+    if body.idempotency_key and len(body.idempotency_key) > _IDEMPOTENCY_KEY_MAX_LEN:
+        raise ValueError(f"idempotency_key は {_IDEMPOTENCY_KEY_MAX_LEN} 文字以内で指定してください")
+
     # べき等キーチェック
     if body.idempotency_key:
         existing = await db.execute(
@@ -344,6 +373,22 @@ async def create_work_log(
         ex = existing.scalar_one_or_none()
         if ex:
             raise DuplicateIdempotencyKey(ex.id)
+
+    # Race Condition 対策: SELECT FOR UPDATE で同一 (user_id, project_id, work_date) の
+    # 重複レコードを排他ロックしてからチェックする
+    existing_log = await db.execute(
+        select(WorkLog)
+        .where(
+            WorkLog.user_id == body.user_id,
+            WorkLog.project_id == body.project_id,
+            WorkLog.work_date == body.work_date,
+        )
+        .with_for_update()
+    )
+    if existing_log.scalar_one_or_none():
+        raise DuplicateIdempotencyKey(
+            f"{body.user_id}/{body.project_id}/{body.work_date}"
+        )
 
     wl = WorkLog(
         id=str(uuid.uuid4()),
