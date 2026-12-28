@@ -9,7 +9,7 @@ def _require_secret_key(v: str) -> str:
     if not v or v.startswith("CHANGE_ME"):
         raise ValueError(
             "SECRET_KEY が設定されていません。"
-            ".env ファイルに安全なランダム文字列を設定してください。"
+            "be/.env ファイルに安全なランダム文字列を設定してください。"
             f"例: SECRET_KEY={secrets.token_hex(32)}"
         )
     if len(v) < 32:

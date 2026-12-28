@@ -10,12 +10,15 @@ VNEXT 向けリソース管理 Web システムのデモ環境です。
 cp be/.env.example be/.env
 ```
 
-`be/.env` を開き、**SECRET_KEY** に安全なランダム文字列を設定してください。
+`be/.env` を開き、**SECRET_KEY** と **DB_PASSWORD** に安全なランダム文字列を設定してください。
 
 ```bash
 # ランダムキーの生成例
 python3 -c "import secrets; print(secrets.token_hex(32))"
 ```
+
+> **重要**: `be/.env` はリポジトリに含まれません（`.gitignore` で除外済み）。  
+> `SECRET_KEY` が `CHANGE_ME` のままだと BE が起動しません。
 
 ### 2. コンテナの起動
 
@@ -47,8 +50,13 @@ FE_PORT=3001 MB_PORT=5175 docker compose up --build
 | PM     | pm@vnext.vn        | Pm123456!    |
 | MEMBER | member@vnext.vn    | Member123!   |
 
+ログイン画面の「ADMIN」「PM」「MEMBER」ボタンを押すとメールアドレスが自動入力されます。  
+パスワードは上記の表を参照して手動で入力してください。
+
 ## セキュリティ設定
 
 - `be/.env` の `SECRET_KEY` は必ず変更してください（デフォルト値のままでは BE が起動しません）
+- `be/.env` の `DB_PASSWORD` も推測困難な値に変更してください
 - パスワードポリシー: 8文字以上、大文字・小文字・数字を各1文字以上含む
 - ログアウト時にサーバー側でトークンを無効化します（JWT ブラックリスト方式）
+- トークン有効期限: `ACCESS_TOKEN_EXPIRE_MINUTES`（既定 480 分）

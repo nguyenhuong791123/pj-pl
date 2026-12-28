@@ -11,10 +11,12 @@ interface LoginForm {
   password: string;
 }
 
+// デモアカウントのメールアドレスのみを保持する（パスワードはハードコードしない）
+// パスワードは README を参照してください
 const demoAccounts = [
-  { label: "ADMIN", email: "admin@vnext.vn", password: "Admin1234!" },
-  { label: "PM", email: "pm@vnext.vn", password: "Pm123456!" },
-  { label: "MEMBER", email: "member@vnext.vn", password: "Member123!" },
+  { label: "ADMIN", email: "admin@vnext.vn" },
+  { label: "PM", email: "pm@vnext.vn" },
+  { label: "MEMBER", email: "member@vnext.vn" },
 ];
 
 export default function LoginPage() {
@@ -92,15 +94,20 @@ export default function LoginPage() {
 
           {/* デモアカウント */}
           <div className="mt-6 pt-6 border-t border-gray-200">
-            <p className="text-xs text-gray-500 mb-3 font-medium">デモアカウントでログイン</p>
+            <p className="text-xs text-gray-500 mb-1 font-medium">デモアカウントでログイン</p>
+            <p className="text-xs text-gray-400 mb-3">
+              パスワードは README をご確認ください
+            </p>
             <div className="grid grid-cols-3 gap-2">
               {demoAccounts.map((acc) => (
                 <button
                   key={acc.label}
+                  type="button"
                   onClick={() => {
                     setValue("email", acc.email);
-                    setValue("password", acc.password);
-                    handleSubmit(onSubmit)();
+                    setValue("password", "");
+                    // メールアドレスのみをセットし、パスワードはユーザーが入力する
+                    toast("パスワードを入力してログインしてください", { icon: "ℹ️" });
                   }}
                   className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs font-medium text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 transition-colors"
                 >

@@ -60,6 +60,7 @@ export default function WorkLogsPage() {
 
   const { register, handleSubmit, reset } = useForm<WorkLogForm>({
     defaultValues: {
+      // MEMBERロールの場合は自分のIDを設定。フォームには含めない（hidden fieldも使用しない）
       user_id: currentUser?.id || "",
       work_date: new Date().toISOString().slice(0, 10),
       hours: 8,
@@ -69,9 +70,23 @@ export default function WorkLogsPage() {
   const createMutation = useMutation({
     mutationFn: async (d: WorkLogForm) => {
       const key = `wl-${Date.now()}-${Math.random()}`;
-      await apiClient.post("/work-logs", { ...d, hours: Number(d.hours), idempotency_key: key });
+      // MEMBERロールの場合はuser_idを常に自分のIDに上書きしてから送信
+      // （フォームにフィールドが存在しないが、defaultValuesで設定済みの値を使用）
+      const payload = {
+        ...d,
+        hours: Number(d.hours),
+        idempotency_key: key,
+        // MEMBERは自分のuser_idのみ送信可能（BEでも二重チェック）
+        user_id: currentUser?.role === "MEMBER" ? (currentUser?.id || d.user_id) : d.user_id,
+      };
+      await apiClient.post("/work-logs", payload);
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["work-logs"] }); setCreateOpen(false); reset(); toast.success("工数を登録しました"); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["work-logs"] });
+      setCreateOpen(false);
+      reset();
+      toast.success("工数を登録しました");
+    },
     onError: () => toast.error("登録に失敗しました"),
   });
 
@@ -83,17 +98,34 @@ export default function WorkLogsPage() {
     { key: "description", label: "作業内容", render: (r) => r.description || "-" },
   ];
 
+  const handleOpenCreate = () => {
+    reset({
+      // MEMBERロールの場合はuser_idをリセット時も自分のIDで固定
+      user_id: currentUser?.id || "",
+      work_date: new Date().toISOString().slice(0, 10),
+      hours: 8,
+    });
+    setCreateOpen(true);
+  };
+
   return (
     <div className="p-6 space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">工数登録</h1>
-        <button onClick={() => { reset({ user_id: currentUser?.id || "", work_date: new Date().toISOString().slice(0, 10), hours: 8 }); setCreateOpen(true); }} className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700"><Plus size={16} /> 工数登録</button>
+        <button
+          onClick={handleOpenCreate}
+          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700"
+        >
+          <Plus size={16} /> 工数登録
+        </button>
       </div>
       <Table columns={columns} data={data?.items || []} loading={isLoading} keyFn={(r) => r.id} />
       {data && <Pagination page={page} totalPages={data.total_pages} total={data.total} perPage={20} onPage={setPage} />}
 
       <Modal open={createOpen} onClose={() => { setCreateOpen(false); reset(); }} title="工数登録" size="md">
         <form onSubmit={handleSubmit((d) => createMutation.mutate(d))} className="space-y-4">
+          {/* MEMBERロールの場合はユーザー選択フィールドをフォームに含めない */}
+          {/* hidden fieldも使用しない（BEで自分のIDに強制される） */}
           {currentUser?.role !== "MEMBER" && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">メンバー <span className="text-red-500">*</span></label>
