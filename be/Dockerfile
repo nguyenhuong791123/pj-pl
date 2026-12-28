@@ -3,16 +3,18 @@ FROM rust:1.82-slim AS rust-builder
 WORKDIR /build
 
 RUN apt-get update && apt-get install -y \
-    python3-dev python3-pip pkg-config libssl-dev \
+    gcc \
+    python3.11 python3.11-dev python3-pip \
+    pkg-config libssl-dev \
     && rm -rf /var/lib/apt/lists/*
 
-RUN pip3 install maturin --break-system-packages
+RUN pip3 install "maturin>=1.5,<2" --break-system-packages
 
 COPY rust/ rust/
 COPY pyproject.toml .
 
 # maturin でビルド (.whl を生成)
-RUN cd rust && maturin build --release --strip -i python3 -m Cargo.toml --out /build/dist
+RUN maturin build --release --strip -i python3.11 --out /build/dist
 
 # ---- Stage 2: Python アプリ ----
 FROM python:3.11-slim AS app
