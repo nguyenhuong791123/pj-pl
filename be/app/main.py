@@ -94,8 +94,11 @@ async def security_headers_middleware(request: Request, call_next):
         "frame-ancestors 'none';"
     )
     # uvicorn が付与する Server ヘッダを削除してバージョン情報を隠蔽 (SEC-05)
-    response.headers.pop("server", None)
-    response.headers.pop("Server", None)
+    # MutableHeaders は pop() を持たないため del で削除する
+    if "server" in response.headers:
+        del response.headers["server"]
+    if "Server" in response.headers:
+        del response.headers["Server"]
     # 認証が必要なエンドポイントのキャッシュ禁止 (SEC-15)
     if request.url.path.startswith("/api/") and request.url.path not in ("/api/health/live", "/api/health/ready"):
         response.headers["Cache-Control"] = "no-store"
