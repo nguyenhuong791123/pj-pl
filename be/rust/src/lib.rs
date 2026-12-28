@@ -1,4 +1,4 @@
-use chrono::{NaiveDate, Duration};
+use chrono::{NaiveDate, Duration, Datelike};
 use pyo3::prelude::*;
 use pyo3::exceptions::{PyValueError, PyRuntimeError};
 use std::collections::HashMap;
@@ -353,7 +353,6 @@ fn build_gantt_data(
         // 月ごとのタイムラインラベル生成
         let mut time_range = Vec::new();
         let mut d = start;
-        let mut current_month = "";
         let mut prev_month = String::new();
         while d <= end {
             let month_str = d.format("%Y-%m").to_string();
@@ -366,7 +365,6 @@ fn build_gantt_data(
             }
             d += Duration::days(1);
         }
-        let _ = current_month;
 
         vec![serde_json::json!({
             "rows": rows,
