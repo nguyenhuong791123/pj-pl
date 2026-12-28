@@ -1,6 +1,8 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from typing import Optional
 import datetime
+
+_ALLOWED_STATUSES = {"ACTIVE", "PLANNING", "COMPLETED", "CANCELLED", "ON_HOLD"}
 
 
 class ClientCreate(BaseModel):
@@ -32,6 +34,20 @@ class ProjectCreate(BaseModel):
     color: str = "#6366f1"
     description: Optional[str] = None
 
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: str) -> str:
+        if v not in _ALLOWED_STATUSES:
+            raise ValueError(f"status は {_ALLOWED_STATUSES} のいずれかで指定してください")
+        return v
+
+    @field_validator("contract_amount")
+    @classmethod
+    def validate_contract_amount(cls, v: Optional[float]) -> Optional[float]:
+        if v is not None and v < 0:
+            raise ValueError("contract_amount は 0 以上で指定してください")
+        return v
+
 
 class ProjectUpdate(BaseModel):
     name: Optional[str] = None
@@ -45,3 +61,17 @@ class ProjectUpdate(BaseModel):
     color: Optional[str] = None
     description: Optional[str] = None
     state_version: int
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and v not in _ALLOWED_STATUSES:
+            raise ValueError(f"status は {_ALLOWED_STATUSES} のいずれかで指定してください")
+        return v
+
+    @field_validator("contract_amount")
+    @classmethod
+    def validate_contract_amount(cls, v: Optional[float]) -> Optional[float]:
+        if v is not None and v < 0:
+            raise ValueError("contract_amount は 0 以上で指定してください")
+        return v

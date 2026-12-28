@@ -34,8 +34,9 @@ class Settings(BaseSettings):
 
     # App
     app_name: str = "リソース管理システム"
-    frontend_url: str = "http://localhost:5173"
-    debug: bool = True
+    frontend_url: str = "http://localhost:3000"
+    # セキュリティ: 本番では必ず false にすること
+    debug: bool = False
 
     @property
     def database_url(self) -> str:

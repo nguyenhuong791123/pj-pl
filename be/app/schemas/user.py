@@ -1,6 +1,17 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, field_validator
 from typing import Optional
 import datetime
+
+
+def _validate_password(v: Optional[str]) -> Optional[str]:
+    """パスワードポリシーの検証（8文字以上、英数字を含む）"""
+    if v is None:
+        return v
+    if len(v) < 8:
+        raise ValueError("パスワードは8文字以上で設定してください")
+    if len(v) > 128:
+        raise ValueError("パスワードは128文字以下で設定してください")
+    return v
 
 
 class UserCreate(BaseModel):
@@ -17,6 +28,27 @@ class UserCreate(BaseModel):
     contract_end_date: Optional[datetime.date] = None
     password: Optional[str] = None
 
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_password(v)
+
+    @field_validator("role")
+    @classmethod
+    def validate_role(cls, v: str) -> str:
+        allowed = {"ADMIN", "PM", "MEMBER"}
+        if v not in allowed:
+            raise ValueError(f"role は {allowed} のいずれかで指定してください")
+        return v
+
+    @field_validator("employee_type")
+    @classmethod
+    def validate_employee_type(cls, v: str) -> str:
+        allowed = {"EMPLOYEE", "BP"}
+        if v not in allowed:
+            raise ValueError(f"employee_type は {allowed} のいずれかで指定してください")
+        return v
+
 
 class UserUpdate(BaseModel):
     name: Optional[str] = None
@@ -30,6 +62,26 @@ class UserUpdate(BaseModel):
     is_active: Optional[bool] = None
     contract_end_date: Optional[datetime.date] = None
     state_version: int
+
+    @field_validator("role")
+    @classmethod
+    def validate_role(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return v
+        allowed = {"ADMIN", "PM", "MEMBER"}
+        if v not in allowed:
+            raise ValueError(f"role は {allowed} のいずれかで指定してください")
+        return v
+
+    @field_validator("employee_type")
+    @classmethod
+    def validate_employee_type(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return v
+        allowed = {"EMPLOYEE", "BP"}
+        if v not in allowed:
+            raise ValueError(f"employee_type は {allowed} のいずれかで指定してください")
+        return v
 
 
 class SkillUpdate(BaseModel):

@@ -38,8 +38,8 @@ services:
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
       SMTP_FROM: noreply@resource-mgmt.local
-      FRONTEND_URL: http://localhost:${FE_PORT:-5173}
-      DEBUG: "true"
+      FRONTEND_URL: http://localhost:${FE_PORT:-3000}
+      DEBUG: "false"
     depends_on:
       db:
         condition: service_healthy
@@ -56,7 +56,7 @@ services:
       context: fe
       dockerfile: Dockerfile
     ports:
-      - "${FE_PORT:-5173}:5173"
+      - "${FE_PORT:-3000}:5173"
     depends_on:
       be:
         condition: service_healthy

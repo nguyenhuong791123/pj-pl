@@ -11,6 +11,9 @@ from app.config import get_settings
 settings = get_settings()
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
+# タイミング攻撃対策用ダミーハッシュ（起動時に1回だけ生成）
+_DUMMY_HASH = pwd_context.hash("dummy_password_for_timing_protection")
+
 
 def verify_password(plain: str, hashed: str) -> bool:
     return pwd_context.verify(plain, hashed)
@@ -26,17 +29,26 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
         expires_delta or timedelta(minutes=settings.access_token_expire_minutes)
     )
     to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
+    # アルゴリズムを HS256 に固定（alg: none・RS/HS 取り違えを防止）
+    return jwt.encode(to_encode, settings.secret_key, algorithm="HS256")
 
 
 def decode_token(token: str) -> dict:
-    return jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
+    # アルゴリズムを HS256 のみに固定し、exp・sub の存在を必須とする
+    return jwt.decode(
+        token,
+        settings.secret_key,
+        algorithms=["HS256"],
+        options={"require": ["exp", "sub"]},
+    )
 
 
 async def authenticate_user(db: AsyncSession, email: str, password: str) -> Optional[User]:
     result = await db.execute(select(User).where(User.email == email, User.is_active == True))
     user = result.scalar_one_or_none()
     if not user or not user.password_hash:
+        # タイミング攻撃対策: ユーザーが存在しない場合もハッシュ比較を行い処理時間を均一にする
+        pwd_context.verify(password, _DUMMY_HASH)
         return None
     if not verify_password(password, user.password_hash):
         return None
