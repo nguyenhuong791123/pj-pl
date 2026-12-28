@@ -7,10 +7,12 @@ from app.database import get_db
 from app.auth.service import authenticate_user, create_access_token, decode_token
 from app.auth.dependencies import get_current_user
 from app.models.user import User
+from app.models.token_blacklist import TokenBlacklist
 from app.core.envelope import ApiResponse
 from app.core.exceptions import Unauthorized
 from app.core.audit import record_audit
 from app.core.rate_limit import login_rate_limiter
+from jose import JWTError
 
 router = APIRouter(prefix="/auth", tags=["認証"])
 
@@ -94,7 +96,39 @@ async def get_me(current_user: User = Depends(get_current_user), db: AsyncSessio
 
 
 @router.post("/logout")
-async def logout(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def logout(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    # トークンをブラックリストに登録してサーバー側で無効化
+    from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+    from app.config import get_settings
+    import datetime
+
+    auth_header = request.headers.get("Authorization", "")
+    raw_token = auth_header.removeprefix("Bearer ").strip() if auth_header.startswith("Bearer ") else ""
+
+    if raw_token:
+        settings = get_settings()
+        try:
+            payload = decode_token(raw_token)
+            exp_ts = payload.get("exp")
+            expires_at = (
+                datetime.datetime.fromtimestamp(exp_ts, tz=datetime.timezone.utc)
+                if exp_ts
+                else datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)
+            )
+        except JWTError:
+            expires_at = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)
+
+        bl = TokenBlacklist(
+            id=str(uuid.uuid4()),
+            jti=raw_token[-64:],  # トークン末尾64文字をキーとして保存（全体は長すぎるため）
+            expires_at=expires_at,
+        )
+        db.add(bl)
+
     await record_audit(db, current_user.id, current_user.name, "LOGOUT", "users", target_id=current_user.id)
     await db.commit()
     return ApiResponse.success(data={"message": "ログアウトしました"})

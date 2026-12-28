@@ -1,6 +1,20 @@
+import secrets
 from pydantic_settings import BaseSettings
 from functools import lru_cache
 from typing import Optional
+
+
+def _require_secret_key(v: str) -> str:
+    """SECRET_KEY が未設定またはデフォルト値のままなら起動を止める"""
+    if not v or v.startswith("CHANGE_ME"):
+        raise ValueError(
+            "SECRET_KEY が設定されていません。"
+            ".env ファイルに安全なランダム文字列を設定してください。"
+            f"例: SECRET_KEY={secrets.token_hex(32)}"
+        )
+    if len(v) < 32:
+        raise ValueError("SECRET_KEY は 32 文字以上で設定してください")
+    return v
 
 
 class Settings(BaseSettings):
@@ -37,6 +51,11 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:3000"
     # セキュリティ: 本番では必ず false にすること
     debug: bool = False
+
+    def model_post_init(self, __context) -> None:  # noqa: ANN001
+        # デバッグモードでない場合はキーを強制チェック
+        if not self.debug:
+            _require_secret_key(self.secret_key)
 
     @property
     def database_url(self) -> str:

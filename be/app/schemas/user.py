@@ -1,16 +1,24 @@
+import re
 from pydantic import BaseModel, EmailStr, field_validator
 from typing import Optional
 import datetime
 
+# パスワード複雑さ要件: 大文字・小文字・数字を各1文字以上含む
+_PASSWORD_RE = re.compile(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$')
+
 
 def _validate_password(v: Optional[str]) -> Optional[str]:
-    """パスワードポリシーの検証（8文字以上、英数字を含む）"""
+    """パスワードポリシーの検証（8文字以上、大文字・小文字・数字を各1文字以上含む）"""
     if v is None:
         return v
     if len(v) < 8:
         raise ValueError("パスワードは8文字以上で設定してください")
     if len(v) > 128:
         raise ValueError("パスワードは128文字以下で設定してください")
+    if not _PASSWORD_RE.match(v):
+        raise ValueError(
+            "パスワードには大文字・小文字・数字をそれぞれ1文字以上含めてください"
+        )
     return v
 
 

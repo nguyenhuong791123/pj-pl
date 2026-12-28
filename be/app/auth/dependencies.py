@@ -1,11 +1,13 @@
-from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 from jose import JWTError
 from app.auth.service import decode_token, get_user_by_id
 from app.database import get_db
 from app.models.user import User
+from app.models.token_blacklist import TokenBlacklist
 from app.core.exceptions import Unauthorized, PermissionDenied
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -16,13 +18,24 @@ async def get_current_user(
 ) -> User:
     if not credentials:
         raise Unauthorized("認証トークンが必要です")
+
+    raw_token = credentials.credentials
+
     try:
-        payload = decode_token(credentials.credentials)
+        payload = decode_token(raw_token)
         user_id: str = payload.get("sub")
         if not user_id:
             raise Unauthorized("無効なトークンです")
     except JWTError:
         raise Unauthorized("トークンの検証に失敗しました")
+
+    # ブラックリスト確認（ログアウト済みトークンを拒否）
+    jti_key = raw_token[-64:]
+    bl_result = await db.execute(
+        select(TokenBlacklist).where(TokenBlacklist.jti == jti_key)
+    )
+    if bl_result.scalar_one_or_none():
+        raise Unauthorized("このトークンは無効化されています。再度ログインしてください")
 
     user = await get_user_by_id(db, user_id)
     if not user or not user.is_active:

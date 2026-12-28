@@ -111,7 +111,7 @@ async def run_seed():
             skill_map[name] = s.id
         await db.flush()
 
-        # 管理者ユーザー
+        # 管理者ユーザー（パスワードはポリシーに合わせ大文字・小文字・数字を含む）
         admin = User(
             id=str(uuid.uuid4()),
             email="admin@vnext.vn",
@@ -252,12 +252,21 @@ async def run_seed():
             project_ids.append(p.id)
         await db.flush()
 
-        # アサイン (100件以上)
+        # アサイン (100件以上) - 重複しないよう (user_id, project_id) のペアを管理
         assignment_ids = []
         today = date.today()
-        for i in range(120):
+        used_assign_pairs: set = set()
+        assign_count = 0
+        attempts = 0
+        while assign_count < 120 and attempts < 600:
+            attempts += 1
             uid = rng.choice(member_ids)
             pid = rng.choice(project_ids)
+            pair = (uid, pid)
+            if pair in used_assign_pairs:
+                continue
+            used_assign_pairs.add(pair)
+
             start = today - timedelta(days=rng.randint(-60, 120))
             end = start + timedelta(days=rng.randint(14, 90))
             alloc = rng.choice([50.0, 75.0, 100.0, 100.0, 120.0])
@@ -272,7 +281,7 @@ async def run_seed():
                 allocation_pct=alloc,
                 status=status,
                 is_simulated=rng.random() < 0.1,
-                note=f"アサイン {i+1}",
+                note=f"アサイン {assign_count+1}",
                 requested_by=pm_user.id,
                 approved_by=admin.id if status in ("APPROVED", "COMPLETED") else None,
                 approved_at=datetime.now(timezone.utc) if status in ("APPROVED", "COMPLETED") else None,
@@ -280,30 +289,37 @@ async def run_seed():
             )
             db.add(a)
             assignment_ids.append(a.id)
+            assign_count += 1
         await db.flush()
 
-        # 工数ログ (100件以上)
-        for i in range(150):
+        # 工数ログ (100件以上) - (user_id, project_id, work_date) の一意制約を守る
+        used_wl_keys: set = set()
+        wl_count = 0
+        attempts = 0
+        while wl_count < 150 and attempts < 750:
+            attempts += 1
             work_dt = today - timedelta(days=rng.randint(0, 180))
             # 土日を避ける
             while work_dt.weekday() >= 5:
                 work_dt -= timedelta(days=1)
             uid = rng.choice(member_ids)
             pid = rng.choice(project_ids)
-            hours = rng.choice([4.0, 6.0, 8.0, 8.0, 8.0])
+            key = (uid, pid, work_dt)
+            if key in used_wl_keys:
+                continue
+            used_wl_keys.add(key)
 
-            try:
-                wl = WorkLog(
-                    id=str(uuid.uuid4()),
-                    user_id=uid,
-                    project_id=pid,
-                    work_date=work_dt,
-                    hours=hours,
-                    description=f"開発作業 {i+1}",
-                )
-                db.add(wl)
-            except Exception:
-                pass
+            hours = rng.choice([4.0, 6.0, 8.0, 8.0, 8.0])
+            wl = WorkLog(
+                id=str(uuid.uuid4()),
+                user_id=uid,
+                project_id=pid,
+                work_date=work_dt,
+                hours=hours,
+                description=f"開発作業 {wl_count+1}",
+            )
+            db.add(wl)
+            wl_count += 1
 
         # 通知
         notif_messages = [
@@ -327,6 +343,6 @@ async def run_seed():
         await db.commit()
         print("デモデータ投入完了")
         print("ログインアカウント:")
-        print("  ADMIN: admin@vnext.vn / Admin1234!")
-        print("  PM:    pm@vnext.vn    / Pm123456!")
+        print("  ADMIN:  admin@vnext.vn  / Admin1234!")
+        print("  PM:     pm@vnext.vn     / Pm123456!")
         print("  MEMBER: member@vnext.vn / Member123!")
