@@ -13,4 +13,11 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    environment: "jsdom",
+    include: ["src/**/*.{test,spec}.{ts,tsx,js,jsx}"],
+    exclude: ["e2e/**", "node_modules/**"],
+    globals: true,
+    setupFiles: ["src/test/setup.ts"],
+  },
 });
