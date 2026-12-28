@@ -4,29 +4,19 @@ VNEXT 向けリソース管理 Web システムのデモ環境です。
 
 ## 起動方法
 
-### 1. 環境変数の準備
-
-```bash
-cp be/.env.example be/.env
-```
-
-`be/.env` を開き、**SECRET_KEY** と **DB_PASSWORD** に安全なランダム文字列を設定してください。
-
-```bash
-# ランダムキーの生成例
-python3 -c "import secrets; print(secrets.token_hex(32))"
-```
-
-> **重要**: `be/.env` はリポジトリに含まれません（`.gitignore` で除外済み）。  
-> `SECRET_KEY` が `CHANGE_ME` のままだと BE が起動しません。
-
-### 2. コンテナの起動
+### 1. コンテナの起動
 
 ```bash
 docker compose up --build
 ```
 
 起動後、ブラウザで http://localhost:3000 にアクセスしてください。
+
+> **重要**: デフォルトの `SECRET_KEY` はデモ用の値です。本番環境では必ず環境変数で上書きしてください。
+>
+> ```bash
+> SECRET_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))") docker compose up --build
+> ```
 
 ### ポートの変更方法
 
@@ -41,6 +31,8 @@ FE_PORT=3001 MB_PORT=5175 docker compose up --build
 |-----------|--------|------------------------|
 | FE_PORT   | 3000   | フロントエンドのポート |
 | MB_PORT   | 5174   | モバイル Web のポート  |
+| SECRET_KEY | (デモ用デフォルト値) | JWT 署名キー（本番では必ず変更）|
+| DB_PASSWORD | postgres | DB パスワード（本番では必ず変更）|
 
 ## デモアカウント
 
@@ -56,8 +48,8 @@ FE_PORT=3001 MB_PORT=5175 docker compose up --build
 
 ## セキュリティ設定
 
-- `be/.env` の `SECRET_KEY` は必ず変更してください（デフォルト値のままでは BE が起動しません）
-- `be/.env` の `DB_PASSWORD` も推測困難な値に変更してください
+- `SECRET_KEY` 環境変数を必ず変更してください（本番環境では必須）
+- `DB_PASSWORD` 環境変数も推測困難な値に変更してください
 - パスワードポリシー: 8文字以上、大文字・小文字・数字を各1文字以上含む
 - ログアウト時にサーバー側でトークンを無効化します（JWT ブラックリスト方式）
 - トークン有効期限: `ACCESS_TOKEN_EXPIRE_MINUTES`（既定 480 分）
