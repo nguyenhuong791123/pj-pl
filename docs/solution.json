@@ -100,7 +100,7 @@
         ],
         [
           "実績工数登録（Web・Mobile）",
-          "日次・週次入力、CSVインポート対応",
+          "日次・週次入力",
           "MEMBER"
         ],
         [
@@ -113,20 +113,20 @@
     {
       "type": "steps",
       "title": "システム構成の概要",
-      "lead": "利用者からデータ永続化まで、信頼境界を3段階に分けたクラウドアーキテクチャ",
+      "lead": "利用者からデータ永続化まで、信頼境界を3段階に分けたオンプレミスアーキテクチャ",
       "note": "",
       "steps": [
         {
           "heading": "クライアント層",
-          "text": "WebブラウザはNext.js（App Router）でCloudFront配信。iOS/AndroidアプリはFlutter等クロスプラットフォームで構築。認証トークンはKeychain/Keystoreに保存し、バイ…"
+          "text": "WebブラウザはReact（TypeScript）＋Viteで構築。iOS/AndroidアプリはFlutter等クロスプラットフォームで構築。認証トークンはKeychain/Keystoreに保存し、バイ…"
         },
         {
           "heading": "ネットワーク・防御層",
-          "text": "CloudFront→AWS WAF→ALBの順に通信を受け付け。第1ゲートで到達制御、WAFでWebアプリ攻撃を防御。モバイルはHTTPS/REST+JWTで同一ALBへ接続。"
+          "text": "nginxリバースプロキシで通信を受け付け、HTTPS終端・ルーティングを担う。モバイルはHTTPS/REST+JWTで同一エンドポイントへ接続。"
         },
         {
           "heading": "アプリケーション層（BFF）",
-          "text": "ECS Fargateで動作するNext.js API Routesがすべてのビジネスロジックを担う。権限（ADMIN/PM/MEMBER）・state_version検証・べき等キー管理を集約。外部APIキーはここで保…"
+          "text": "オンプレミスで稼働するPython（FastAPI）によるバックエンドAPIがすべてのビジネスロジックを担う。権限（ADMIN/PM/MEMBER）・state_version検証・べき等キー管理を集約。外部APIキーはここで保…"
         },
         {
           "heading": "通知・外部連携層",
@@ -134,7 +134,7 @@
         },
         {
           "heading": "データ永続化層",
-          "text": "Amazon RDS for MySQL（Multi-AZ・プライベートサブネット）をPrisma ORMで操作。スキルシート等ファイルはS3/SFTP/SMB/ローカルへ保存、パスとSHA-256ハッシュのみDBに記録…"
+          "text": "オンプレミスのPostgreSQLをSQLAlchemy（Alembicでマイグレーション）で操作。スキルシート等ファイルはMinIO（MinIO互換ストレージ）へ保存、パスとSHA-256ハッシュのみDBに記録…"
         }
       ]
     },
@@ -184,7 +184,7 @@
         },
         {
           "heading": "フェーズ4：テスト・受入・リリース準備",
-          "text": "結合テスト・UAT・セキュリティ確認・パフォーマンス計測。App Store / Google Play 審査申請を並行実施。初期データ投入（seed.ts）。"
+          "text": "結合テスト・UAT・セキュリティ確認・パフォーマンス計測。App Store / Google Play 審査申請を並行実施。初期データ投入（seed.py）。"
         },
         {
           "heading": "フェーズ5：本番リリース・移行・定着支援",
@@ -200,7 +200,7 @@
       "steps": [
         {
           "heading": "未決事項の確認・合意",
-          "text": "Googleログインのドメイン制限、想定ユーザー数・同時接続数、既存AWS VPC構成、CSVインポート対象範囲、アサイン率の単位統一、粗利計算式などを貴社と合意します。"
+          "text": "Googleログインのドメイン制限、想定ユーザー数・同時接続数、オンプレミスネットワーク構成、アサイン率の単位統一、粗利計算式などを貴社と合意します。"
         },
         {
           "heading": "要件・スコープの最終確定",
