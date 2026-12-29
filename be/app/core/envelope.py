@@ -25,7 +25,7 @@ class ApiResponse(BaseModel):
         return cls(status="success", data=data, state_version=state_version, evidence=evidence)
 
     @classmethod
-    def error(
+    def error_response(
         cls,
         code: str,
         message: str,

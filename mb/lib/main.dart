@@ -8,11 +8,14 @@ import 'screens/assignments_screen.dart';
 import 'screens/work_logs_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/profile_screen.dart';
+import 'api/api_client.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final authStore = AuthStore();
   await authStore.init();
+  // 保存したトークンが使えなくなったら (401) ログアウトしてログイン画面に戻す
+  ApiClient.onUnauthorized = () { authStore.logout(); };
   runApp(
     ChangeNotifierProvider.value(
       value: authStore,

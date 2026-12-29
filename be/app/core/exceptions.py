@@ -33,7 +33,7 @@ class Unauthorized(Exception):
 async def state_version_mismatch_handler(request: Request, exc: StateVersionMismatch) -> JSONResponse:
     return JSONResponse(
         status_code=409,
-        content=ApiResponse.error(
+        content=ApiResponse.error_response(
             code="CONFLICT",
             message=str(exc),
             detail={"current_version": exc.current_version},
@@ -44,7 +44,7 @@ async def state_version_mismatch_handler(request: Request, exc: StateVersionMism
 async def duplicate_idempotency_handler(request: Request, exc: DuplicateIdempotencyKey) -> JSONResponse:
     return JSONResponse(
         status_code=200,
-        content=ApiResponse.error(
+        content=ApiResponse.error_response(
             code="DUPLICATE_REQUEST",
             message=str(exc),
             detail={"existing_id": exc.existing_id},
@@ -55,33 +55,33 @@ async def duplicate_idempotency_handler(request: Request, exc: DuplicateIdempote
 async def permission_denied_handler(request: Request, exc: PermissionDenied) -> JSONResponse:
     return JSONResponse(
         status_code=403,
-        content=ApiResponse.error(code="FORBIDDEN", message=str(exc)).model_dump(),
+        content=ApiResponse.error_response(code="FORBIDDEN", message=str(exc)).model_dump(),
     )
 
 
 async def not_found_handler(request: Request, exc: NotFound) -> JSONResponse:
     return JSONResponse(
         status_code=404,
-        content=ApiResponse.error(code="NOT_FOUND", message=str(exc)).model_dump(),
+        content=ApiResponse.error_response(code="NOT_FOUND", message=str(exc)).model_dump(),
     )
 
 
 async def unauthorized_handler(request: Request, exc: Unauthorized) -> JSONResponse:
     return JSONResponse(
         status_code=401,
-        content=ApiResponse.error(code="UNAUTHORIZED", message=str(exc)).model_dump(),
+        content=ApiResponse.error_response(code="UNAUTHORIZED", message=str(exc)).model_dump(),
     )
 
 
 async def rust_error_handler(request: Request, exc: RuntimeError) -> JSONResponse:
     return JSONResponse(
         status_code=500,
-        content=ApiResponse.error(code="INTERNAL_ERROR", message=f"内部処理エラー: {str(exc)}").model_dump(),
+        content=ApiResponse.error_response(code="INTERNAL_ERROR", message=f"内部処理エラー: {str(exc)}").model_dump(),
     )
 
 
 async def value_error_handler(request: Request, exc: ValueError) -> JSONResponse:
     return JSONResponse(
         status_code=422,
-        content=ApiResponse.error(code="VALIDATION_ERROR", message=str(exc)).model_dump(),
+        content=ApiResponse.error_response(code="VALIDATION_ERROR", message=str(exc)).model_dump(),
     )

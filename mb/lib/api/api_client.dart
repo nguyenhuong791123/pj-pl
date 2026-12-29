@@ -7,6 +7,10 @@ class ApiClient {
   final String? token;
   ApiClient({this.token});
 
+  /// 認証付きの呼び出しが 401 (トークンの期限切れ・無効化・BE の再作成で検証できない等) の時に呼ぶ。
+  /// main.dart でログアウトを登録し、ログイン画面に戻す (Web 版の 401 でログアウトするのと同じ動き)
+  static void Function()? onUnauthorized;
+
   Map<String, String> get _headers => {
     'Content-Type': 'application/json',
     if (token != null) 'Authorization': 'Bearer $token',
@@ -35,6 +39,9 @@ class ApiClient {
 
   Map<String, dynamic> _parse(http.Response res) {
     final body = jsonDecode(res.body) as Map<String, dynamic>;
+    if (res.statusCode == 401 && token != null) {
+      onUnauthorized?.call();
+    }
     if (res.statusCode >= 400) {
       throw ApiException(
         statusCode: res.statusCode,
