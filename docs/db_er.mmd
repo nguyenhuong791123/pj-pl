@@ -1,0 +1,99 @@
+erDiagram
+    clients {
+        varchar(36) id PK "クライアントID | NOT NULL"
+        varchar(200) name "クライアント名 | NOT NULL"
+        varchar(20) code UK "クライアントコード | NOT NULL"
+        varchar(100) contact_name "担当者名 | NULL"
+        varchar(255) contact_email "担当者メールアドレス | NULL"
+        boolean is_active "有効フラグ | NOT NULL | 既定値: true"
+        timestamp created_at "作成日時 | NOT NULL"
+        timestamp updated_at "更新日時 | NOT NULL"
+        int state_version "楽観的ロックバージョン | NOT NULL | 既定値: 1"
+    }
+
+    projects {
+        varchar(36) id PK "プロジェクトID | NOT NULL"
+        varchar(200) name "プロジェクト名 | NOT NULL"
+        varchar(20) code UK "プロジェクトコード | NOT NULL"
+        varchar(36) client_id FK "クライアントID | NOT NULL"
+        varchar(36) pm_user_id FK "PMユーザーID | NULL"
+        varchar(30) status "ステータス | NOT NULL | 既定値: ACTIVE"
+        date start_date "開始日 | NULL"
+        date end_date "終了日 | NULL"
+        decimal(14,2) contract_amount "契約金額 | NULL"
+        varchar(10) color "表示カラー | NOT NULL | 既定値: #6366f1"
+        text description "説明 | NULL"
+        timestamp created_at "作成日時 | NOT NULL"
+        timestamp updated_at "更新日時 | NOT NULL"
+        int state_version "楽観的ロックバージョン | NOT NULL | 既定値: 1"
+    }
+
+    assignments {
+        varchar(36) id PK "アサインメントID | NOT NULL"
+        varchar(36) user_id FK "ユーザーID | NOT NULL"
+        varchar(36) project_id FK "プロジェクトID | NOT NULL"
+        date start_date "開始日 | NOT NULL"
+        date end_date "終了日 | NOT NULL"
+        decimal(5,2) allocation_pct "アサイン率(%) | NOT NULL | 既定値: 100.0"
+        varchar(20) status "ステータス | NOT NULL | 既定値: DRAFT"
+        boolean is_simulated "シミュレーションフラグ | NOT NULL | 既定値: false"
+        text note "備考 | NULL"
+        varchar(36) requested_by FK "申請者ユーザーID | NULL"
+        varchar(36) approved_by FK "承認者ユーザーID | NULL"
+        timestamp approved_at "承認日時 | NULL"
+        varchar(100) idempotency_key UK "冪等性キー | NULL"
+        timestamp created_at "作成日時 | NOT NULL"
+        timestamp updated_at "更新日時 | NOT NULL"
+        int state_version "楽観的ロックバージョン | NOT NULL | 既定値: 1"
+    }
+
+    work_logs {
+        varchar(36) id PK "作業ログID | NOT NULL"
+        varchar(36) user_id FK "ユーザーID | NOT NULL"
+        varchar(36) project_id FK "プロジェクトID | NOT NULL"
+        date work_date "作業日 | NOT NULL"
+        decimal(5,2) hours "作業時間 | NOT NULL"
+        text description "作業内容 | NULL"
+        varchar(100) idempotency_key UK "冪等性キー | NULL"
+        timestamp created_at "作成日時 | NOT NULL"
+        timestamp updated_at "更新日時 | NOT NULL"
+    }
+
+    audit_logs {
+        varchar(36) id PK "監査ログID | NOT NULL"
+        varchar(36) user_id "操作ユーザーID | NULL"
+        varchar(100) user_name "操作ユーザー名 | NULL"
+        varchar(50) action "操作種別 | NOT NULL"
+        varchar(100) target_table "対象テーブル名 | NOT NULL"
+        varchar(36) target_id "対象レコードID | NULL"
+        text before_json "変更前データ(JSON) | NULL"
+        text after_json "変更後データ(JSON) | NULL"
+        varchar(50) ip_address "IPアドレス | NULL"
+        text user_agent "ユーザーエージェント | NULL"
+        timestamp created_at "作成日時 | NOT NULL"
+    }
+
+    notifications {
+        varchar(36) id PK "通知ID | NOT NULL"
+        varchar(36) user_id FK "ユーザーID | NOT NULL"
+        varchar(200) title "通知タイトル | NOT NULL"
+        text message "通知本文 | NOT NULL"
+        varchar(50) category "カテゴリ | NOT NULL | 既定値: INFO"
+        boolean is_read "既読フラグ | NOT NULL | 既定値: false"
+        varchar(500) link "リンクURL | NULL"
+        timestamp created_at "作成日時 | NOT NULL"
+    }
+
+    users {
+        varchar(36) id PK "ユーザーID | NOT NULL"
+    }
+
+    clients ||--o{ projects : "保有する"
+    users ||--o{ projects : "PMを担当する"
+    users ||--o{ assignments : "アサインされる"
+    projects ||--o{ assignments : "紐づく"
+    users ||--o{ assignments : "申請する"
+    users ||--o{ assignments : "承認する"
+    users ||--o{ work_logs : "記録する"
+    projects ||--o{ work_logs : "紐づく"
+    users ||--o{ notifications : "受け取る"
