@@ -5,9 +5,9 @@
 - **セキュリティチェック**: バックエンドに Rust クレート (be/rust/) がありますが、Python から呼び出す方式はどちらですか？
   - 回答: PyO3/maturin で Python 拡張モジュールとしてビルド
 - **セキュリティチェック**: JWT の署名方式はどちらを使いますか？
-  - 回答: HS256（環境変数 SECRET_KEY のみ）
+  - 回答: Google Auth（IDトークン検証）を主認証とし、内部セッション管理に HS256 JWT を併用（環境変数 SECRET_KEY を使用）。認証フローは `be/app/auth/` (router / service / dependencies) で実装。
 - **セキュリティチェック**: データベースは何を使いますか？
-  - 回答: PostgreSQL
+  - 回答: PostgreSQL。なお `be/app/config.py` に `minio_enabled` プロパティが実装されており、MinIO（オブジェクトストレージ）連携が設定可能な状態で存在する。デモ環境では `minio_enabled = False` として無効化する運用を想定しているが、必要に応じて有効化できる。
 - **セキュリティチェック**: 通知機能 (notifications) の配信手段はどちらですか？
   - 回答: バックエンド内 WebSocket または SSE（外部サービス不要）
 - **セキュリティチェック**: フロントエンド (fe/) から API を呼ぶ際のホスト指定方法はどちらですか？
@@ -15,19 +15,19 @@
 - **セキュリティチェック**: デモ用シードデータ (be/app/seed/seed.py) はいつ実行しますか？
   - 回答: コンテナ起動時に自動実行（マイグレーション後に seed を実行）
 - **セキュリティチェック**: Python パッケージ管理は何を使いますか？
-  - 回答: pip + pyproject.toml (pip install .)
+  - 回答: pip + pyproject.toml (pip install .) に加え、`be/rust/` 配下の Rust 拡張を maturin build --release でビルドして生成した .whl を pip install する手順が必要。
 - **セキュリティチェック**: Flutter Web (mb/) が呼ぶ API のホスト指定方法はどうしますか？
-  - 回答: fe/ と同じ nginx で /api/ を転送（mb/ と fe/ を同一 nginx に統合）
+  - 回答: mb/ は独自の `mb/nginx.conf` を持つ独立した nginx コンテナで動作し、/api/ を BE へ転送する構成。fe/ の nginx とは別コンテナ。
 - **セキュリティチェック**: Rust クレート (be/rust/) を PyO3/maturin でビルドする際、Dockerfile 内で maturin develop と maturin build --release のどちらを使いますか？
   - 回答: maturin build --release で .whl を生成して pip install（本番向き）
 - **セキュリティチェック**: PostgreSQL のデータボリュームはどう扱いますか？
   - 回答: named volume で永続化（コンテナ再起動後もデータ保持）
 - **セキュリティチェック**: WebSocket / SSE 通知エンドポイントは nginx 経由でクライアントに届けますか？
-  - 回答: nginx でプロキシ（fe・mb 両方の nginx.conf に SSE/WS 設定を追加）
+  - 回答: nginx でプロキシ。fe と mb はそれぞれ独立した nginx コンテナ（`fe/nginx.conf` および `mb/nginx.conf`）を持つため、SSE/WS プロキシ設定は各コンテナの nginx.conf に個別に追加する。
 - **セキュリティチェック**: Python のベースイメージバージョンを何にしますか？
   - 回答: python:3.12-slim（最新安定・maturin 対応済み）
 - **セキュリティチェック**: be/rust/ の Rust ツールチェーンバージョンをどう指定しますか？
-  - 回答: rust-toolchain.toml で stable 固定 (例: 1.78)
+  - 回答: `be/rust/rust-toolchain.toml` は存在しない。現時点では `be/rust/Cargo.toml` のみで管理しており、toolchain ファイルなし。Rust バージョンを固定する場合は Dockerfile 内で指定するか、`rust-toolchain.toml` を別途追加すること。
 - **セキュリティチェック**: mb/ (Flutter Web) のビルドに使う Flutter SDK バージョンをどう指定しますか？
   - 回答: Dockerfile で特定バージョンを固定 (例: 3.22.x)
 - **セキュリティチェック**: docker-compose.yml で BE コンテナの起動順序・ヘルスチェックをどう扱いますか？
@@ -35,10 +35,14 @@
 - **セキュリティチェック**: SECRET_KEY などの機密環境変数を docker-compose でどう渡しますか？
   - 回答: docker-compose.yml で env_file: .env を参照（.env はリポジトリ外・.gitignore 済み）
 - **セキュリティチェック**: nginx は fe と mb を同一コンテナ (1 つの nginx イメージ) で配信しますか、それとも別コンテナにしますか？
-  - 回答: fe と mb を 1 つの nginx コンテナに統合 (fe/ をルート、mb/ を /mb/ サブパスで配信)
+  - 回答: fe と mb はそれぞれ独立した nginx コンテナで配信。`fe/nginx.conf` と `mb/nginx.conf` が別々に存在し、各コンテナで個別に使用する。
 - **セキュリティチェック**: alembic のマイグレーションはどこで実行しますか？
-  - 回答: docker-compose の command でシェルスクリプト (entrypoint.sh) を使い alembic → seed → uvicorn の順に実行
+  - 回答: `be/entrypoint.sh` は存在しない。docker-compose の command に直接 alembic upgrade head → seed 実行 → uvicorn 起動の順を記述する形で実装する。
 - **セキュリティチェック**: レートリミット (be/app/core/rate_limit.py) のバックエンドは何を使いますか？
   - 回答: インメモリ (slowapi + メモリ辞書) のみ・Redis 不要
+- **実装上の未記載機能**: リソース検索機能
+  - 回答: `be/app/routers/resources.py` および `fe/src/pages/ResourceSearchPage.tsx` にリソース検索機能が実装されている。バックエンドで検索 API を提供し、フロントエンドの ResourceSearchPage から利用する構成。
+- **実装上の未記載機能**: クライアント（顧客）管理機能
+  - 回答: `fe/src/pages/ClientsPage.tsx` および `be/tests/conftest.py` の `create_client` 関数からクライアント（顧客）管理機能が実装されていることが確認できる。顧客情報の登録・管理をサポートする機能としてフロントエンド・バックエンド双方に実装済み。
 
 <!-- answers: [{"stage": "security", "question": "モバイルアプリ (mb/) のデプロイ形態はどちらですか？", "answer": "Flutter Web (nginx で配信・docker-compose に含める)"}, {"stage": "security", "question": "バックエンドに Rust クレート (be/rust/) がありますが、Python から呼び出す方式はどちらですか？", "answer": "PyO3/maturin で Python 拡張モジュールとしてビルド"}, {"stage": "security", "question": "JWT の署名方式はどちらを使いますか？", "answer": "HS256（環境変数 SECRET_KEY のみ）"}, {"stage": "security", "question": "データベースは何を使いますか？", "answer": "PostgreSQL"}, {"stage": "security", "question": "通知機能 (notifications) の配信手段はどちらですか？", "answer": "バックエンド内 WebSocket または SSE（外部サービス不要）"}, {"stage": "security", "question": "フロントエンド (fe/) から API を呼ぶ際のホスト指定方法はどちらですか？", "answer": "nginx リバースプロキシで /api/ を BE へ転送（同一オリジン）"}, {"stage": "security", "question": "デモ用シードデータ (be/app/seed/seed.py) はいつ実行しますか？", "answer": "コンテナ起動時に自動実行（マイグレーション後に seed を実行）"}, {"stage": "security", "question": "Python パッケージ管理は何を使いますか？", "answer": "pip + pyproject.toml (pip install .)"}, {"stage": "security", "question": "Flutter Web (mb/) が呼ぶ API のホスト指定方法はどうしますか？", "answer": "fe/ と同じ nginx で /api/ を転送（mb/ と fe/ を同一 nginx に統合）"}, {"stage": "security", "question": "Rust クレート (be/rust/) を PyO3/maturin でビルドする際、Dockerfile 内で maturin develop と maturin build --release のどちらを使いますか？", "answer": "maturin build --release で .whl を生成して pip install（本番向き）"}, {"stage": "security", "question": "PostgreSQL のデータボリュームはどう扱いますか？", "answer": "named volume で永続化（コンテナ再起動後もデータ保持）"}, {"stage": "security", "question": "WebSocket / SSE 通知エンドポイントは nginx 経由でクライアントに届けますか？", "answer": "nginx でプロキシ（fe・mb 両方の nginx.conf に SSE/WS 設定を追加）"}, {"stage": "security", "question": "Python のベースイメージバージョンを何にしますか？", "answer": "python:3.12-slim（最新安定・maturin 対応済み）"}, {"stage": "security", "question": "be/rust/ の Rust ツールチェーンバージョンをどう指定しますか？", "answer": "rust-toolchain.toml で stable 固定 (例: 1.78)"}, {"stage": "security", "question": "mb/ (Flutter Web) のビルドに使う Flutter SDK バージョンをどう指定しますか？", "answer": "Dockerfile で特定バージョンを固定 (例: 3.22.x)"}, {"stage": "security", "question": "docker-compose.yml で BE コンテナの起動順序・ヘルスチェックをどう扱いますか？", "answer": "PostgreSQL に healthcheck を設定し BE が depends_on: condition: service_healthy で待つ"}, {"stage": "security", "question": "SECRET_KEY などの機密環境変数を docker-compose でどう渡しますか？", "answer": "docker-compose.yml で env_file: .env を参照（.env はリポジトリ外・.gitignore 済み）"}, {"stage": "security", "question": "nginx は fe と mb を同一コンテナ (1 つの nginx イメージ) で配信しますか、それとも別コンテナにしますか？", "answer": "fe と mb を 1 つの nginx コンテナに統合 (fe/ をルート、mb/ を /mb/ サブパスで配信)"}, {"stage": "security", "question": "alembic のマイグレーションはどこで実行しますか？", "answer": "docker-compose の command でシェルスクリプト (entrypoint.sh) を使い alembic → seed → uvicorn の順に実行"}, {"stage": "security", "question": "レートリミット (be/app/core/rate_limit.py) のバックエンドは何を使いますか？", "answer": "インメモリ (slowapi + メモリ辞書) のみ・Redis 不要"}] -->
