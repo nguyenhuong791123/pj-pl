@@ -16,7 +16,9 @@ if config.config_file_name is not None:
 target_metadata = base.Base.metadata
 
 DB_USER = os.getenv("DB_USER", "postgres")
-DB_PASSWORD = os.getenv("DB_PASSWORD", "postgres")
+DB_PASSWORD = os.environ.get("DB_PASSWORD", "")
+if not DB_PASSWORD:
+    raise RuntimeError("DB_PASSWORD を .env に設定してください")
 DB_HOST = os.getenv("DB_HOST", "db")
 DB_NAME = os.getenv("DB_NAME", "resource_mgmt")
 

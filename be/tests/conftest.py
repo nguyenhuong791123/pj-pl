@@ -13,6 +13,7 @@ from typing import AsyncGenerator
 # テスト用環境変数を最初に設定（app のインポート前）
 os.environ.setdefault("DEBUG", "true")
 os.environ.setdefault("SECRET_KEY", "test_secret_key_for_pytest_32chars_minimum")
+os.environ.setdefault("DB_PASSWORD", "test-db-password")
 os.environ.setdefault("DB_HOST", "localhost")
 
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession

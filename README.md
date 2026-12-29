@@ -6,18 +6,22 @@ VNEXT 向けリソース管理 Web システムのデモ環境です。
 
 ### 1. コンテナの起動
 
+起動前に、リポジトリ直下に `.env` を作り、秘密情報を設定してください (`.env` はコミットしません)。値が無いと `docker compose up` は「DB_PASSWORD を .env に設定してください」で止まります。VH-Pod の Deploy Demo では自動で生成されます。
+
+```bash
+cat > .env <<EOF
+DB_PASSWORD=$(python3 -c "import secrets; print(secrets.token_urlsafe(32))")
+SECRET_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))")
+EOF
+chmod 600 .env
+```
+
 ```bash
 docker compose up --build
 ```
 
 起動後、ブラウザで http://localhost:3000 にアクセスしてください。  
 モバイル Web は http://localhost:5174 にアクセスしてください。
-
-> **重要**: デフォルトの `SECRET_KEY` はデモ用の値です。本番環境では必ず環境変数で上書きしてください。
->
-> ```bash
-> SECRET_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))") docker compose up --build
-> ```
 
 > **Rust コンポーネントについて**: `be/rust/` 配下に Rust 製のネイティブ拡張ライブラリが含まれています。このライブラリは BE コンテナのビルド時に自動的にコンパイル・組み込まれるため、利用者が個別に Rust ツールチェーンをインストールする必要はありません。ただし、初回ビルド時は Rust のコンパイルにより通常より時間がかかる場合があります。
 
@@ -34,8 +38,8 @@ FE_PORT=3001 MB_PORT=5175 docker compose up --build
 |-----------|--------|------------------------|
 | FE_PORT   | 3000   | フロントエンドのポート |
 | MB_PORT   | 5174   | モバイル Web のポート  |
-| SECRET_KEY | (デモ用デフォルト値) | JWT 署名キー（本番では必ず変更）|
-| DB_PASSWORD | postgres | DB パスワード（本番では必ず変更）|
+| SECRET_KEY | (なし・必須) | JWT 署名キー（32 文字以上のランダム値を `.env` に設定）|
+| DB_PASSWORD | (なし・必須) | DB パスワード（ランダム値を `.env` に設定）|
 
 ## デモアカウント
 
@@ -53,8 +57,7 @@ FE_PORT=3001 MB_PORT=5175 docker compose up --build
 
 ## セキュリティ設定
 
-- `SECRET_KEY` 環境変数を必ず変更してください（本番環境では必須）
-- `DB_PASSWORD` 環境変数も推測困難な値に変更してください
+- `SECRET_KEY`・`DB_PASSWORD` は既定値を持たない必須の設定です。ソース・compose には書かず、`.env` (コミットしない) か環境変数で渡してください。未設定・空・短すぎる (`SECRET_KEY` が 32 文字未満) 場合、BE は起動時にエラーで停止します
 - パスワードポリシー: 8文字以上、大文字・小文字・数字を各1文字以上含む
 - ログアウト時にサーバー側でトークンを無効化します（JWT ブラックリスト方式）
 - トークン有効期限: `ACCESS_TOKEN_EXPIRE_MINUTES`（既定 60 分）

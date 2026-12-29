@@ -65,4 +65,4 @@ python -m pytest --cov=app --cov-report=term-missing
 
 - テストは **外部ネットワーク・外部 DB サーバー不要**（SQLite in-memory を使用）
 - Rust 拡張（`resource_core`）がない環境でもフォールバックで動作します
-- 環境変数 `DEBUG=true` および `SECRET_KEY` はテスト用の値が `conftest.py` で自動設定されます
+- 環境変数 `DEBUG=true`・`SECRET_KEY`・`DB_PASSWORD` はテスト用の値が `conftest.py` で自動設定されます

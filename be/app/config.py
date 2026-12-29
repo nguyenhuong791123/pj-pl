@@ -23,10 +23,11 @@ class Settings(BaseSettings):
     db_port: int = 5432
     db_name: str = "resource_mgmt"
     db_user: str = "postgres"
-    db_password: str = "postgres"
+    # 秘密情報: 既定値なしの必須 (.env / 環境変数で設定する)
+    db_password: str
 
     # JWT
-    secret_key: str = "CHANGE_ME_IN_PRODUCTION_SECRET_KEY_32CHARS"
+    secret_key: str
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 8
 
@@ -53,6 +54,8 @@ class Settings(BaseSettings):
     debug: bool = False
 
     def model_post_init(self, __context) -> None:  # noqa: ANN001
+        if not self.db_password:
+            raise ValueError("DB_PASSWORD を .env に設定してください")
         # デバッグモードでない場合はキーを強制チェック
         if not self.debug:
             _require_secret_key(self.secret_key)
